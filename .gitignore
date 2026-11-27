@@ -1,0 +1,8 @@
+# instaladores de terceiros (grandes e com licença própria)
+instaladores/*
+!instaladores/.gitkeep
+
+# dados locais deste PC
+backup/
+logs/
+config.json

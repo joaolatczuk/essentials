@@ -1,0 +1,60 @@
+{
+  "_comentario": "Edite esta lista à vontade. 'id' = ID do winget (procure com: winget search nome). 'recomendado': true = instala na opção [1]. 'source' opcional: 'msstore' para apps da Microsoft Store.",
+  "categorias": [
+    {
+      "nome": "Desenvolvimento",
+      "apps": [
+        { "nome": "VS Code",        "id": "Microsoft.VisualStudioCode", "recomendado": true },
+        { "nome": "Git",            "id": "Git.Git",                    "recomendado": true },
+        { "nome": "GitHub Desktop", "id": "GitHub.GitHubDesktop",       "recomendado": true },
+        { "nome": "GitHub CLI",     "id": "GitHub.cli",                 "recomendado": true },
+        { "nome": "Node.js LTS",    "id": "OpenJS.NodeJS.LTS",          "recomendado": true },
+        { "nome": "HeidiSQL",       "id": "HeidiSQL.HeidiSQL",          "recomendado": true },
+        {
+          "nome": "VMware Workstation 17.6.4",
+          "instalador": "instaladores\\VMware-workstation-full-17.6.4-24832109.exe",
+          "args": "/s /v\"/qn EULAS_AGREED=1 AUTOSOFTWAREUPDATE=0 DATACOLLECTION=0 ADDLOCAL=ALL REBOOT=ReallySuppress\"",
+          "detectar": "VMware Workstation",
+          "recomendado": true
+        }
+      ]
+    },
+    {
+      "nome": "Jogos",
+      "apps": [
+        { "nome": "Steam",                       "id": "Valve.Steam",                  "recomendado": true },
+        { "nome": "VALORANT (servidor Brasil)",  "id": "RiotGames.Valorant.BR",        "recomendado": true },
+        { "nome": "League of Legends (Brasil)",  "id": "RiotGames.LeagueOfLegends.BR", "recomendado": true },
+        { "nome": "Medal (clipes)",              "id": "MedalB.V.Medal",               "recomendado": true }
+      ]
+    },
+    {
+      "nome": "Hardware / Periféricos",
+      "apps": [
+        { "nome": "NVIDIA App (drivers)",   "id": "XP8CLZL93F5Z4P", "source": "msstore", "recomendado": true },
+        { "nome": "NVIDIA Control Panel",   "id": "9NF8H0H7WMLT",   "source": "msstore", "recomendado": true },
+        { "nome": "NVIDIA PhysX",           "id": "Nvidia.PhysX",                        "recomendado": true },
+        { "nome": "Logitech G HUB",         "id": "Logitech.GHUB",                       "recomendado": true }
+      ]
+    },
+    {
+      "nome": "Escritório",
+      "apps": [
+        {
+          "nome": "Microsoft Office / 365",
+          "instalador": "instaladores\\OfficeSetup.exe",
+          "detectar": ["Microsoft 365 - ", "Microsoft Office "],
+          "recomendado": true
+        }
+      ]
+    },
+    {
+      "nome": "Comunicação e Mídia",
+      "apps": [
+        { "nome": "Discord",    "id": "Discord.Discord",      "recomendado": true },
+        { "nome": "OBS Studio", "id": "OBSProject.OBSStudio", "recomendado": true },
+        { "nome": "Stremio",    "id": "Stremio.Stremio",      "recomendado": true }
+      ]
+    }
+  ]
+}

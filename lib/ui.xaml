@@ -1,0 +1,524 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Essentials" Width="1180" Height="780" MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Ink}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+
+  <Window.Resources>
+    <!-- Paleta (valores trocados em tempo real pela cor de destaque) -->
+    <SolidColorBrush x:Key="Deep"       Color="#07100e"/>
+    <SolidColorBrush x:Key="Bg"         Color="#0c1513"/>
+    <SolidColorBrush x:Key="Sunk"       Color="#101c19"/>
+    <SolidColorBrush x:Key="Surface"    Color="#14211e"/>
+    <SolidColorBrush x:Key="Raised"     Color="#1a2a26"/>
+    <SolidColorBrush x:Key="Line"       Color="#283a35"/>
+    <SolidColorBrush x:Key="LineHover"  Color="#3a524b"/>
+    <SolidColorBrush x:Key="Ink"        Color="#edf4f1"/>
+    <SolidColorBrush x:Key="Muted"      Color="#a1b5ae"/>
+    <SolidColorBrush x:Key="Flood"      Color="#2f5a4e"/>
+    <SolidColorBrush x:Key="Accent"     Color="#8fc4b2"/>
+    <SolidColorBrush x:Key="AccentSoft" Color="#1F8fc4b2"/>
+    <SolidColorBrush x:Key="AccentInk"  Color="#0c1513"/>
+    <SolidColorBrush x:Key="Amber"      Color="#e3c07a"/>
+    <SolidColorBrush x:Key="Red"        Color="#ec9393"/>
+    <FontFamily x:Key="Mono">Cascadia Mono, Cascadia Code, Consolas</FontFamily>
+    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <!-- Scrollbar fina -->
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="8"/>
+      <Setter Property="MinWidth" Value="8"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="0,4">
+              <Track.Thumb>
+                <Thumb>
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Border x:Name="t" CornerRadius="4" Background="{DynamicResource Line}"/>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="t" Property="Background" Value="{DynamicResource LineHover}"/>
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Navegação lateral -->
+    <Style x:Key="Nav" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="GroupName" Value="nav"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="b" Background="Transparent" CornerRadius="9" Padding="12,10" Margin="0,2">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="34"/>
+                  <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Border x:Name="bar" Width="3" CornerRadius="2" Background="{DynamicResource Accent}" HorizontalAlignment="Left" Margin="-12,2,0,2" Visibility="Hidden"/>
+                <TextBlock x:Name="num" Text="{TemplateBinding Tag}" FontFamily="{DynamicResource Mono}" FontSize="12" Foreground="{DynamicResource Muted}" Opacity="0.7" VerticalAlignment="Center"/>
+                <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource Sunk}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource Surface}"/>
+                <Setter TargetName="bar" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="num" Property="Foreground" Value="{DynamicResource Accent}"/>
+                <Setter TargetName="num" Property="Opacity" Value="1"/>
+                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Botões -->
+    <Style x:Key="Primary" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource AccentInk}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="{DynamicResource Accent}" CornerRadius="9" Padding="18,10">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.88"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.72"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.3"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Ghost" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Padding" Value="14,9"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="Transparent" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="9" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource Raised}"/>
+                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource LineHover}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.35"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="WinBtn" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Setter Property="FontFamily" Value="{DynamicResource Icons}"/>
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="Width" Value="46"/>
+      <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="Transparent">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource Raised}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Card selecionável (apps, drivers, backups) -->
+    <Style x:Key="Card" TargetType="ToggleButton">
+      <Setter Property="Width" Value="262"/>
+      <Setter Property="Margin" Value="0,0,12,12"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Border x:Name="card" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="14,12">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Border x:Name="chk" Width="18" Height="18" CornerRadius="5" BorderBrush="{DynamicResource LineHover}" BorderThickness="1.5" VerticalAlignment="Top" Margin="0,1,12,0">
+                  <Path x:Name="tick" Data="M3.5,8.5 L6.8,11.8 L12.8,5" Stroke="{DynamicResource AccentInk}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Hidden"/>
+                </Border>
+                <ContentPresenter Grid.Column="1"/>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="card" Property="BorderBrush" Value="{DynamicResource LineHover}"/>
+                <Setter TargetName="card" Property="Background" Value="{DynamicResource Raised}"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="card" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                <Setter TargetName="card" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                <Setter TargetName="chk" Property="Background" Value="{DynamicResource Accent}"/>
+                <Setter TargetName="chk" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                <Setter TargetName="tick" Property="Visibility" Value="Visible"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="card" Property="Opacity" Value="0.5"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Painel informativo -->
+    <Style x:Key="Panel" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Surface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="Padding" Value="22,20"/>
+    </Style>
+
+    <!-- Rótulo estilo "arquivo" do site -->
+    <Style x:Key="Chip" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Sunk}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="7"/>
+      <Setter Property="Padding" Value="9,3"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+    <Style x:Key="ChipText" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{DynamicResource Mono}"/>
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+    </Style>
+    <Style x:Key="H1" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
+      <Setter Property="FontSize" Value="30"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="0,12,0,4"/>
+    </Style>
+    <Style x:Key="Sub" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Comment" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{DynamicResource Mono}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+    </Style>
+
+    <Style TargetType="TextBox" x:Key="Input">
+      <Setter Property="Background" Value="{DynamicResource Sunk}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="CaretBrush" Value="{DynamicResource Ink}"/>
+      <Setter Property="FontFamily" Value="{DynamicResource Mono}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="7" Padding="8,5">
+              <ScrollViewer x:Name="PART_ContentHost"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="ProgressBar">
+      <Setter Property="Height" Value="4"/>
+      <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+      <Setter Property="Background" Value="{DynamicResource Line}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+  </Window.Resources>
+
+  <Grid x:Name="Root">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="240"/>
+      <ColumnDefinition/>
+    </Grid.ColumnDefinitions>
+
+    <!-- ============ SIDEBAR ============ -->
+    <Border Background="{DynamicResource Deep}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="18,22,18,18">
+        <StackPanel DockPanel.Dock="Top" Margin="6,0,0,28">
+          <Path x:Name="Logo" Fill="{DynamicResource Accent}" Stretch="Uniform" Height="24" HorizontalAlignment="Left"/>
+          <TextBlock Text="Essentials" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="21" FontWeight="SemiBold" Margin="0,14,0,0"/>
+          <TextBlock Text="joaolatczuk / essentials" Style="{StaticResource Comment}" FontSize="11.5" Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom">
+          <TextBlock Text="// cor de destaque" Style="{StaticResource Comment}" FontSize="11.5" Margin="6,0,0,10"/>
+          <WrapPanel x:Name="Swatches" Margin="4,0,0,10"/>
+          <TextBox x:Name="HexBox" Style="{StaticResource Input}" Margin="6,0,6,0" ToolTip="Digite uma cor em hexadecimal e aperte Enter"/>
+          <Border Height="1" Background="{DynamicResource Line}" Margin="6,18,6,12"/>
+          <TextBlock x:Name="Version" Text="v2.0 · winget" Style="{StaticResource Comment}" FontSize="11" Margin="6,0,0,0" Opacity="0.75"/>
+        </StackPanel>
+
+        <StackPanel>
+          <TextBlock Text="// menu" Style="{StaticResource Comment}" FontSize="11.5" Margin="6,0,0,8"/>
+          <RadioButton x:Name="NavProgramas" Style="{StaticResource Nav}" Tag="01" Content="Programas" IsChecked="True"/>
+          <RadioButton x:Name="NavDrivers"   Style="{StaticResource Nav}" Tag="02" Content="Drivers"/>
+          <RadioButton x:Name="NavBackup"    Style="{StaticResource Nav}" Tag="03" Content="Backup"/>
+          <RadioButton x:Name="NavUpdates"   Style="{StaticResource Nav}" Tag="04" Content="Atualizações"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- ============ ÁREA PRINCIPAL ============ -->
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="44"/>
+        <RowDefinition/>
+        <RowDefinition Height="210"/>
+      </Grid.RowDefinitions>
+
+      <!-- Barra de título -->
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="BtnMin"   Style="{StaticResource WinBtn}" Content="&#xE921;"/>
+          <Button x:Name="BtnMax"   Style="{StaticResource WinBtn}" Content="&#xE922;"/>
+          <Button x:Name="BtnClose" Style="{StaticResource WinBtn}" Content="&#xE8BB;"/>
+        </StackPanel>
+        <TextBlock x:Name="Crumb" Text="essentials / programas" Style="{StaticResource Comment}" VerticalAlignment="Center" Margin="36,0,0,0"/>
+      </DockPanel>
+
+      <!-- ==== 01 PROGRAMAS ==== -->
+      <Grid x:Name="PageProgramas" Grid.Row="1">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="36,8,36,18">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+            <Button x:Name="BtnSelRec"  Style="{StaticResource Ghost}" Content="Recomendados" Margin="0,0,8,0"/>
+            <Button x:Name="BtnSelAll"  Style="{StaticResource Ghost}" Content="Todos" Margin="0,0,8,0"/>
+            <Button x:Name="BtnSelNone" Style="{StaticResource Ghost}" Content="Limpar"/>
+          </StackPanel>
+          <StackPanel>
+            <Border Style="{StaticResource Chip}"><TextBlock Text="apps.json" Style="{StaticResource ChipText}"/></Border>
+            <TextBlock Text="Programas" Style="{StaticResource H1}"/>
+            <TextBlock Text="Escolha o que instalar. O que já existe no PC aparece como instalado e é pulado." Style="{StaticResource Sub}"/>
+          </StackPanel>
+        </DockPanel>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="36,0,24,0">
+          <StackPanel x:Name="AppsPanel" Margin="0,0,0,12"/>
+        </ScrollViewer>
+        <Border Grid.Row="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="36,14">
+          <DockPanel>
+            <Button x:Name="BtnInstall" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Instalar selecionados"/>
+            <TextBlock x:Name="SelCount" Style="{StaticResource Comment}" FontSize="12.5" VerticalAlignment="Center"/>
+          </DockPanel>
+        </Border>
+      </Grid>
+
+      <!-- ==== 02 DRIVERS ==== -->
+      <Grid x:Name="PageDrivers" Grid.Row="1" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="36,8,36,18">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+            <Button x:Name="BtnNvidia" Style="{StaticResource Ghost}" Content="Abrir NVIDIA App" Margin="0,0,8,0" Visibility="Collapsed"/>
+            <Button x:Name="BtnScan" Style="{StaticResource Primary}" Content="Procurar drivers"/>
+          </StackPanel>
+          <StackPanel>
+            <Border Style="{StaticResource Chip}"><TextBlock Text="drivers.ts" Style="{StaticResource ChipText}"/></Border>
+            <TextBlock Text="Drivers" Style="{StaticResource H1}"/>
+            <TextBlock Text="Busca no Windows Update. O driver Game Ready mais novo da NVIDIA vem pelo NVIDIA App." Style="{StaticResource Sub}"/>
+          </StackPanel>
+        </DockPanel>
+        <WrapPanel x:Name="GpuPanel" Grid.Row="1" Margin="36,0,24,8"/>
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="36,0,24,0">
+          <StackPanel>
+            <TextBlock x:Name="DrvHint" Text="// clique em &quot;Procurar drivers&quot; para ver o que há de novo" Style="{StaticResource Comment}" Margin="0,8,0,12"/>
+            <Border x:Name="FirmwareWarn" Background="#1Fe3c07a" BorderBrush="{DynamicResource Amber}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,12,12" Visibility="Collapsed">
+              <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Amber}" Text="Itens marcados como BIOS atualizam o firmware: deixe o notebook na tomada e não desligue durante a instalação."/>
+            </Border>
+            <StackPanel x:Name="DriversPanel"/>
+          </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="3" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="36,14">
+          <DockPanel>
+            <Button x:Name="BtnDrvInstall" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Instalar selecionados" IsEnabled="False"/>
+            <TextBlock x:Name="DrvCount" Style="{StaticResource Comment}" FontSize="12.5" VerticalAlignment="Center"/>
+          </DockPanel>
+        </Border>
+      </Grid>
+
+      <!-- ==== 03 BACKUP ==== -->
+      <Grid x:Name="PageBackup" Grid.Row="1" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition/>
+        </Grid.RowDefinitions>
+        <StackPanel Margin="36,8,36,18">
+          <Border Style="{StaticResource Chip}"><TextBlock Text="backup/" Style="{StaticResource ChipText}"/></Border>
+          <TextBlock Text="Backup" Style="{StaticResource H1}"/>
+          <TextBlock Text="Salve a lista de programas antes de formatar e restaure tudo depois." Style="{StaticResource Sub}"/>
+        </StackPanel>
+        <Grid Grid.Row="1" Margin="36,0,36,20">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition/>
+          </Grid.ColumnDefinitions>
+          <Border Style="{StaticResource Panel}" VerticalAlignment="Top">
+            <StackPanel>
+              <TextBlock Text="// 01 · antes de formatar" Style="{StaticResource Comment}"/>
+              <TextBlock Text="Fazer backup" FontSize="19" FontWeight="SemiBold" Margin="0,10,0,6"/>
+              <TextBlock Style="{StaticResource Sub}" FontSize="13" Text="Lê todos os programas instalados neste PC e salva a lista na pasta backup."/>
+              <Border Background="{DynamicResource Sunk}" CornerRadius="9" Padding="12,10" Margin="0,16,0,18">
+                <TextBlock Style="{StaticResource Comment}" TextWrapping="Wrap" Foreground="{DynamicResource Amber}" Text="! depois copie a pasta Essentials inteira para um pen drive ou nuvem"/>
+              </Border>
+              <Button x:Name="BtnBackup" Style="{StaticResource Primary}" Content="Fazer backup agora" HorizontalAlignment="Left"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Style="{StaticResource Panel}">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="// 02 · depois de formatar" Style="{StaticResource Comment}"/>
+                <TextBlock Text="Restaurar" FontSize="19" FontWeight="SemiBold" Margin="0,10,0,6"/>
+                <TextBlock Style="{StaticResource Sub}" FontSize="13" Text="Escolha um backup para reinstalar todos os programas dele."/>
+              </StackPanel>
+              <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,14,0,0">
+                <Button x:Name="BtnRestore" Style="{StaticResource Primary}" Content="Restaurar selecionado" Margin="0,0,8,0" IsEnabled="False"/>
+                <Button x:Name="BtnOpenBackup" Style="{StaticResource Ghost}" Content="Abrir pasta"/>
+              </StackPanel>
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,16,0,0">
+                <StackPanel x:Name="BackupList"/>
+              </ScrollViewer>
+            </DockPanel>
+          </Border>
+        </Grid>
+      </Grid>
+
+      <!-- ==== 04 ATUALIZAÇÕES ==== -->
+      <Grid x:Name="PageUpdates" Grid.Row="1" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition/>
+        </Grid.RowDefinitions>
+        <StackPanel Margin="36,8,36,18">
+          <Border Style="{StaticResource Chip}"><TextBlock Text="upgrade --all" Style="{StaticResource ChipText}"/></Border>
+          <TextBlock Text="Atualizações" Style="{StaticResource H1}"/>
+          <TextBlock Text="Deixe programas e drivers sempre na versão mais nova." Style="{StaticResource Sub}"/>
+        </StackPanel>
+        <Grid Grid.Row="1" Margin="36,0,36,20" VerticalAlignment="Top">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition/>
+          </Grid.ColumnDefinitions>
+          <Border Style="{StaticResource Panel}">
+            <StackPanel>
+              <TextBlock Text="// programas" Style="{StaticResource Comment}"/>
+              <TextBlock Text="Atualizar todos os programas" FontSize="19" FontWeight="SemiBold" Margin="0,10,0,6"/>
+              <TextBlock Style="{StaticResource Sub}" FontSize="13" Text="Atualiza tudo que o winget conhece neste PC, não só os da lista."/>
+              <Button x:Name="BtnUpgrade" Style="{StaticResource Primary}" Content="Atualizar agora" HorizontalAlignment="Left" Margin="0,20,0,0"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Style="{StaticResource Panel}">
+            <StackPanel>
+              <TextBlock Text="// drivers" Style="{StaticResource Comment}"/>
+              <TextBlock Text="Atualizar drivers" FontSize="19" FontWeight="SemiBold" Margin="0,10,0,6"/>
+              <TextBlock Style="{StaticResource Sub}" FontSize="13" Text="Chipset, áudio, Wi-Fi, câmera, BIOS e placa de vídeo."/>
+              <Button x:Name="BtnGoDrivers" Style="{StaticResource Ghost}" Content="Ir para Drivers  →" HorizontalAlignment="Left" Margin="0,20,0,0"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Grid>
+
+      <!-- ==== TERMINAL ==== -->
+      <Border Grid.Row="2" Background="{DynamicResource Deep}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="36,8,24,8">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="StatusText" Text="pronto" Style="{StaticResource Comment}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <ProgressBar x:Name="Progress" Width="160" VerticalAlignment="Center" Value="0"/>
+                <Button x:Name="BtnOpenLog" Style="{StaticResource Ghost}" Padding="10,4" Margin="14,0,0,0" FontSize="11.5" Content="abrir logs"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse Width="9" Height="9" Fill="{DynamicResource Line}" Margin="0,0,5,0"/>
+                <Ellipse Width="9" Height="9" Fill="{DynamicResource Line}" Margin="0,0,5,0"/>
+                <Ellipse x:Name="LiveDot" Width="9" Height="9" Fill="{DynamicResource Accent}" Margin="0,0,14,0"/>
+                <TextBlock Text="terminal — essentials.log" Style="{StaticResource Comment}"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <RichTextBox x:Name="Term" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Ink}"
+                       FontFamily="{DynamicResource Mono}" FontSize="12" Padding="30,8,16,8" VerticalScrollBarVisibility="Auto" IsDocumentEnabled="False">
+            <FlowDocument PagePadding="0" LineHeight="18"><Paragraph x:Name="TermPara" Margin="0"/></FlowDocument>
+          </RichTextBox>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- ============ DIÁLOGO ============ -->
+    <Grid x:Name="Overlay" Grid.ColumnSpan="2" Background="#B3030807" Visibility="Collapsed">
+      <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="16" Padding="28,24" Width="460" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Border.Effect><DropShadowEffect BlurRadius="48" ShadowDepth="12" Opacity="0.55" Color="#000000"/></Border.Effect>
+        <StackPanel>
+          <Border Style="{StaticResource Chip}"><TextBlock x:Name="DlgChip" Style="{StaticResource ChipText}"/></Border>
+          <TextBlock x:Name="DlgTitle" FontSize="21" FontWeight="SemiBold" Margin="0,14,0,8" TextWrapping="Wrap"/>
+          <TextBlock x:Name="DlgText" Style="{StaticResource Sub}" FontSize="13.5" LineHeight="20"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+            <Button x:Name="DlgCancel" Style="{StaticResource Ghost}" Margin="0,0,8,0"/>
+            <Button x:Name="DlgOk" Style="{StaticResource Primary}"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

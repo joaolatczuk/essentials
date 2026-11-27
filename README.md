@@ -1,0 +1,53 @@
+# Essentials
+
+Instala os programas essenciais depois de formatar o Windows, com um clique.
+
+Interface inspirada em [joaolatczuk.com.br](https://joaolatczuk.com.br/). Usa o **winget**, que já vem no Windows 10/11, então cada programa é baixado da fonte oficial.
+
+## Como usar
+
+1. Dê dois cliques em **`INICIAR.bat`**. Ele pede permissão de administrador uma única vez.
+2. Na tela **Programas**, marque o que quer instalar e clique em **Instalar**. O que já está no PC aparece como *instalado* e é pulado.
+
+| Tela | O que faz |
+|---|---|
+| **01 · Programas** | Instala os programas do `apps.json` (winget, Microsoft Store ou instalador local) |
+| **02 · Drivers** | Mostra as placas de vídeo e instala drivers do Windows Update. O NVIDIA App cuida do driver Game Ready |
+| **03 · Backup** | Salva a lista de programas deste PC antes de formatar e restaura depois |
+| **04 · Atualizações** | Atualiza todos os programas instalados (`winget upgrade --all`) |
+
+- Quando alguma instalação pede reinício, o app **pergunta antes de reiniciar**.
+- A cor de destaque pode ser trocada no canto inferior esquerdo (amostras ou código hex). O tom dos fundos acompanha a cor escolhida.
+- Todo o processo fica registrado em `logs/`.
+
+## Antes de formatar
+
+1. Abra a tela **Backup** e clique em **Fazer backup agora**.
+2. Copie a pasta `Essentials` inteira para um pen drive ou para a nuvem.
+
+## Adicionar programas
+
+Edite o `apps.json`. Para achar o ID de um programa, use `winget search nome-do-programa`.
+
+```json
+{ "nome": "Programa X", "id": "Empresa.ProgramaX", "recomendado": true }
+```
+
+Para um app da Microsoft Store, adicione `"source": "msstore"`. Para um instalador próprio, coloque o arquivo em `instaladores/`:
+
+```json
+{ "nome": "Programa Y", "instalador": "instaladores\\programa.exe", "args": "/S", "detectar": "Programa Y", "recomendado": true }
+```
+
+Instaladores locais só são executados se tiverem **assinatura digital válida**. Os arquivos `.exe`/`.msi` não vão para o Git (são grandes e de terceiros), então baixe-os de novo do site oficial ao clonar.
+
+## Estrutura
+
+```
+INICIAR.bat        atalho de execução (pede admin)
+Essentials.ps1     interface (WPF)
+lib/ui.xaml        layout das telas
+lib/core.ps1       instalação, drivers, backup
+apps.json          lista de programas
+instaladores/      instaladores locais (não versionados)
+```
