@@ -11,22 +11,25 @@
   </WindowChrome.WindowChrome>
 
   <Window.Resources>
-    <!-- Paleta (valores trocados em tempo real pela cor de destaque) -->
-    <SolidColorBrush x:Key="Deep"       Color="#07100e"/>
-    <SolidColorBrush x:Key="Bg"         Color="#0c1513"/>
-    <SolidColorBrush x:Key="Sunk"       Color="#101c19"/>
-    <SolidColorBrush x:Key="Surface"    Color="#14211e"/>
-    <SolidColorBrush x:Key="Raised"     Color="#1a2a26"/>
-    <SolidColorBrush x:Key="Line"       Color="#283a35"/>
-    <SolidColorBrush x:Key="LineHover"  Color="#3a524b"/>
-    <SolidColorBrush x:Key="Ink"        Color="#edf4f1"/>
-    <SolidColorBrush x:Key="Muted"      Color="#a1b5ae"/>
-    <SolidColorBrush x:Key="Flood"      Color="#2f5a4e"/>
-    <SolidColorBrush x:Key="Accent"     Color="#8fc4b2"/>
-    <SolidColorBrush x:Key="AccentSoft" Color="#1F8fc4b2"/>
-    <SolidColorBrush x:Key="AccentInk"  Color="#0c1513"/>
+    <!-- Paleta do tema escuro (kit de marca). Essentials.ps1 troca todos os valores em Set-Theme. -->
+    <SolidColorBrush x:Key="Deep"       Color="#0b0d10"/>
+    <SolidColorBrush x:Key="Bg"         Color="#111418"/>
+    <SolidColorBrush x:Key="Sunk"       Color="#161a1f"/>
+    <SolidColorBrush x:Key="Surface"    Color="#1a1e24"/>
+    <SolidColorBrush x:Key="Raised"     Color="#22272e"/>
+    <SolidColorBrush x:Key="Line"       Color="#2a3038"/>
+    <SolidColorBrush x:Key="LineHover"  Color="#3b424d"/>
+    <SolidColorBrush x:Key="Faint"      Color="#4f5763"/>
+    <SolidColorBrush x:Key="Ink"        Color="#f2f3f5"/>
+    <SolidColorBrush x:Key="Muted"      Color="#a3a9b4"/>
+    <SolidColorBrush x:Key="Accent"     Color="#ff9a5c"/>
+    <SolidColorBrush x:Key="AccentSoft" Color="#1Fff9a5c"/>
+    <SolidColorBrush x:Key="AccentInk"  Color="#111418"/>
     <SolidColorBrush x:Key="Amber"      Color="#e3c07a"/>
     <SolidColorBrush x:Key="Red"        Color="#ec9393"/>
+    <SolidColorBrush x:Key="Overlay"    Color="#b3000000"/>
+    <SolidColorBrush x:Key="LogoText"   Color="#ffffff"/>
+    <SolidColorBrush x:Key="LogoDot"    Color="#ff9a5c"/>
     <FontFamily x:Key="Mono">Cascadia Mono, Cascadia Code, Consolas</FontFamily>
     <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
@@ -136,6 +139,35 @@
                 <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource LineHover}"/>
               </Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.35"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Seletor de tema (Escuro / Claro) -->
+    <Style x:Key="Seg" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="GroupName" Value="tema"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="b" Background="Transparent" CornerRadius="7" Padding="0,7">
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <TextBlock Text="{TemplateBinding Tag}" FontFamily="{DynamicResource Icons}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                <ContentPresenter VerticalAlignment="Center"/>
+              </StackPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource Surface}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+              </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -315,21 +347,25 @@
     <Border Grid.Row="1" Background="{DynamicResource Deep}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
       <DockPanel Margin="18,22,18,18">
         <StackPanel DockPanel.Dock="Top" Margin="6,0,0,28">
-          <!-- Logo "essentials." versão negativa do kit de marca (assets\marca\essentials-negativa.svg).
-               Texto branco e ponto laranja claro: o ponto não muda com a cor de destaque. -->
+          <!-- Logo "essentials." do kit de marca: versão negativa no tema escuro e principal no claro.
+               As cores vêm de LogoText e LogoDot (Set-Theme). -->
           <Viewbox Height="24" HorizontalAlignment="Left" Stretch="Uniform" ToolTip="essentials.">
             <Canvas Width="4477" Height="738">
-              <Path Fill="#FFFFFF" Data="M272,737 Q193,737 131.5,704.5 Q70,672 35,614 Q0,556 0,483 Q0,410 34.5,352.5 Q69,295 128,262 Q187,229 261,229 Q333,229 388,260 Q443,291 474.5,346 Q506,401 506,472 Q506,485 504.5,499.5 Q503,514 499,533 L80,534 V429 L434,428 L368,472 Q367,430 355,402.5 Q343,375 319.5,360.5 Q296,346 262,346 Q226,346 199.5,362.5 Q173,379 158.5,409 Q144,439 144,482 Q144,525 159.5,555.5 Q175,586 203.5,602.5 Q232,619 271,619 Q307,619 336,606.5 Q365,594 387,569 L471,653 Q435,695 384,716 Q333,737 272,737 Z M727,738 Q684,738 642.5,727 Q601,716 565.5,695.5 Q530,675 505,648 L592,560 Q616,586 649,600.5 Q682,615 721,615 Q748,615 762.5,607 Q777,599 777,585 Q777,567 759.5,557.5 Q742,548 715,540.5 Q688,533 658,524 Q628,515 601,499 Q574,483 557,454.5 Q540,426 540,382 Q540,335 564,300.5 Q588,266 632,246 Q676,226 735,226 Q797,226 849.5,247.5 Q902,269 935,311 L848,399 Q825,372 796.5,361 Q768,350 741,350 Q715,350 702,357.5 Q689,365 689,379 Q689,394 706,403 Q723,412 750,419 Q777,426 807,436 Q837,446 864,463 Q891,480 908,508.5 Q925,537 925,583 Q925,654 871.5,696 Q818,738 727,738 Z M1155,738 Q1112,738 1070.5,727 Q1029,716 993.5,695.5 Q958,675 933,648 L1020,560 Q1044,586 1077,600.5 Q1110,615 1149,615 Q1176,615 1190.5,607 Q1205,599 1205,585 Q1205,567 1187.5,557.5 Q1170,548 1143,540.5 Q1116,533 1086,524 Q1056,515 1029,499 Q1002,483 985,454.5 Q968,426 968,382 Q968,335 992,300.5 Q1016,266 1060,246 Q1104,226 1163,226 Q1225,226 1277.5,247.5 Q1330,269 1363,311 L1276,399 Q1253,372 1224.5,361 Q1196,350 1169,350 Q1143,350 1130,357.5 Q1117,365 1117,379 Q1117,394 1134,403 Q1151,412 1178,419 Q1205,426 1235,436 Q1265,446 1292,463 Q1319,480 1336,508.5 Q1353,537 1353,583 Q1353,654 1299.5,696 Q1246,738 1155,738 Z M1646,737 Q1567,737 1505.5,704.5 Q1444,672 1409,614 Q1374,556 1374,483 Q1374,410 1408.5,352.5 Q1443,295 1502,262 Q1561,229 1635,229 Q1707,229 1762,260 Q1817,291 1848.5,346 Q1880,401 1880,472 Q1880,485 1878.5,499.5 Q1877,514 1873,533 L1454,534 V429 L1808,428 L1742,472 Q1741,430 1729,402.5 Q1717,375 1693.5,360.5 Q1670,346 1636,346 Q1600,346 1573.5,362.5 Q1547,379 1532.5,409 Q1518,439 1518,482 Q1518,525 1533.5,555.5 Q1549,586 1577.5,602.5 Q1606,619 1645,619 Q1681,619 1710,606.5 Q1739,594 1761,569 L1845,653 Q1809,695 1758,716 Q1707,737 1646,737 Z M2245,726 V449 Q2245,411 2221.5,387.5 Q2198,364 2162,364 Q2137,364 2118,374.5 Q2099,385 2088,404.5 Q2077,424 2077,449 L2018,420 Q2018,363 2043,320 Q2068,277 2112.5,253.5 Q2157,230 2213,230 Q2267,230 2308.5,255.5 Q2350,281 2374,323 Q2398,365 2398,415 V726 Z M1924,726 V240 H2077 V726 Z M2535,726 V39 H2688 V726 Z M2425,370 V240 H2798 V370 Z M2835,726 V240 H2988 V726 Z M2912,173 Q2876,173 2852.5,148.5 Q2829,124 2829,89 Q2829,53 2852.5,29 Q2876,5 2912,5 Q2948,5 2971,29 Q2994,53 2994,89 Q2994,124 2971,148.5 Q2948,173 2912,173 Z M3269,736 Q3202,736 3149.5,703 Q3097,670 3066.5,613 Q3036,556 3036,483 Q3036,410 3066.5,353 Q3097,296 3149.5,263 Q3202,230 3269,230 Q3318,230 3357.5,249 Q3397,268 3422,301.5 Q3447,335 3450,378 V588 Q3447,631 3422.5,664.5 Q3398,698 3358,717 Q3318,736 3269,736 Z M3300,598 Q3349,598 3379,565.5 Q3409,533 3409,483 Q3409,449 3395.5,423 Q3382,397 3357.5,382.5 Q3333,368 3301,368 Q3269,368 3244.5,382.5 Q3220,397 3205.5,423 Q3191,449 3191,483 Q3191,516 3205,542 Q3219,568 3244,583 Q3269,598 3300,598 Z M3403,726 V595 L3426,477 L3403,359 V240 H3553 V726 Z M3631,726 V0 H3784 V726 Z M4039,738 Q3996,738 3954.5,727 Q3913,716 3877.5,695.5 Q3842,675 3817,648 L3904,560 Q3928,586 3961,600.5 Q3994,615 4033,615 Q4060,615 4074.5,607 Q4089,599 4089,585 Q4089,567 4071.5,557.5 Q4054,548 4027,540.5 Q4000,533 3970,524 Q3940,515 3913,499 Q3886,483 3869,454.5 Q3852,426 3852,382 Q3852,335 3876,300.5 Q3900,266 3944,246 Q3988,226 4047,226 Q4109,226 4161.5,247.5 Q4214,269 4247,311 L4160,399 Q4137,372 4108.5,361 Q4080,350 4053,350 Q4027,350 4014,357.5 Q4001,365 4001,379 Q4001,394 4018,403 Q4035,412 4062,419 Q4089,426 4119,436 Q4149,446 4176,463 Q4203,480 4220,508.5 Q4237,537 4237,583 Q4237,654 4183.5,696 Q4130,738 4039,738 Z"/>
-              <Path Fill="#FF9A5C" Data="M4386,737 Q4347,737 4321,710 Q4295,683 4295,645 Q4295,605 4321,578.5 Q4347,552 4386,552 Q4426,552 4451.5,578.5 Q4477,605 4477,645 Q4477,683 4451.5,710 Q4426,737 4386,737 Z"/>
+              <Path Fill="{DynamicResource LogoText}" Data="M272,737 Q193,737 131.5,704.5 Q70,672 35,614 Q0,556 0,483 Q0,410 34.5,352.5 Q69,295 128,262 Q187,229 261,229 Q333,229 388,260 Q443,291 474.5,346 Q506,401 506,472 Q506,485 504.5,499.5 Q503,514 499,533 L80,534 V429 L434,428 L368,472 Q367,430 355,402.5 Q343,375 319.5,360.5 Q296,346 262,346 Q226,346 199.5,362.5 Q173,379 158.5,409 Q144,439 144,482 Q144,525 159.5,555.5 Q175,586 203.5,602.5 Q232,619 271,619 Q307,619 336,606.5 Q365,594 387,569 L471,653 Q435,695 384,716 Q333,737 272,737 Z M727,738 Q684,738 642.5,727 Q601,716 565.5,695.5 Q530,675 505,648 L592,560 Q616,586 649,600.5 Q682,615 721,615 Q748,615 762.5,607 Q777,599 777,585 Q777,567 759.5,557.5 Q742,548 715,540.5 Q688,533 658,524 Q628,515 601,499 Q574,483 557,454.5 Q540,426 540,382 Q540,335 564,300.5 Q588,266 632,246 Q676,226 735,226 Q797,226 849.5,247.5 Q902,269 935,311 L848,399 Q825,372 796.5,361 Q768,350 741,350 Q715,350 702,357.5 Q689,365 689,379 Q689,394 706,403 Q723,412 750,419 Q777,426 807,436 Q837,446 864,463 Q891,480 908,508.5 Q925,537 925,583 Q925,654 871.5,696 Q818,738 727,738 Z M1155,738 Q1112,738 1070.5,727 Q1029,716 993.5,695.5 Q958,675 933,648 L1020,560 Q1044,586 1077,600.5 Q1110,615 1149,615 Q1176,615 1190.5,607 Q1205,599 1205,585 Q1205,567 1187.5,557.5 Q1170,548 1143,540.5 Q1116,533 1086,524 Q1056,515 1029,499 Q1002,483 985,454.5 Q968,426 968,382 Q968,335 992,300.5 Q1016,266 1060,246 Q1104,226 1163,226 Q1225,226 1277.5,247.5 Q1330,269 1363,311 L1276,399 Q1253,372 1224.5,361 Q1196,350 1169,350 Q1143,350 1130,357.5 Q1117,365 1117,379 Q1117,394 1134,403 Q1151,412 1178,419 Q1205,426 1235,436 Q1265,446 1292,463 Q1319,480 1336,508.5 Q1353,537 1353,583 Q1353,654 1299.5,696 Q1246,738 1155,738 Z M1646,737 Q1567,737 1505.5,704.5 Q1444,672 1409,614 Q1374,556 1374,483 Q1374,410 1408.5,352.5 Q1443,295 1502,262 Q1561,229 1635,229 Q1707,229 1762,260 Q1817,291 1848.5,346 Q1880,401 1880,472 Q1880,485 1878.5,499.5 Q1877,514 1873,533 L1454,534 V429 L1808,428 L1742,472 Q1741,430 1729,402.5 Q1717,375 1693.5,360.5 Q1670,346 1636,346 Q1600,346 1573.5,362.5 Q1547,379 1532.5,409 Q1518,439 1518,482 Q1518,525 1533.5,555.5 Q1549,586 1577.5,602.5 Q1606,619 1645,619 Q1681,619 1710,606.5 Q1739,594 1761,569 L1845,653 Q1809,695 1758,716 Q1707,737 1646,737 Z M2245,726 V449 Q2245,411 2221.5,387.5 Q2198,364 2162,364 Q2137,364 2118,374.5 Q2099,385 2088,404.5 Q2077,424 2077,449 L2018,420 Q2018,363 2043,320 Q2068,277 2112.5,253.5 Q2157,230 2213,230 Q2267,230 2308.5,255.5 Q2350,281 2374,323 Q2398,365 2398,415 V726 Z M1924,726 V240 H2077 V726 Z M2535,726 V39 H2688 V726 Z M2425,370 V240 H2798 V370 Z M2835,726 V240 H2988 V726 Z M2912,173 Q2876,173 2852.5,148.5 Q2829,124 2829,89 Q2829,53 2852.5,29 Q2876,5 2912,5 Q2948,5 2971,29 Q2994,53 2994,89 Q2994,124 2971,148.5 Q2948,173 2912,173 Z M3269,736 Q3202,736 3149.5,703 Q3097,670 3066.5,613 Q3036,556 3036,483 Q3036,410 3066.5,353 Q3097,296 3149.5,263 Q3202,230 3269,230 Q3318,230 3357.5,249 Q3397,268 3422,301.5 Q3447,335 3450,378 V588 Q3447,631 3422.5,664.5 Q3398,698 3358,717 Q3318,736 3269,736 Z M3300,598 Q3349,598 3379,565.5 Q3409,533 3409,483 Q3409,449 3395.5,423 Q3382,397 3357.5,382.5 Q3333,368 3301,368 Q3269,368 3244.5,382.5 Q3220,397 3205.5,423 Q3191,449 3191,483 Q3191,516 3205,542 Q3219,568 3244,583 Q3269,598 3300,598 Z M3403,726 V595 L3426,477 L3403,359 V240 H3553 V726 Z M3631,726 V0 H3784 V726 Z M4039,738 Q3996,738 3954.5,727 Q3913,716 3877.5,695.5 Q3842,675 3817,648 L3904,560 Q3928,586 3961,600.5 Q3994,615 4033,615 Q4060,615 4074.5,607 Q4089,599 4089,585 Q4089,567 4071.5,557.5 Q4054,548 4027,540.5 Q4000,533 3970,524 Q3940,515 3913,499 Q3886,483 3869,454.5 Q3852,426 3852,382 Q3852,335 3876,300.5 Q3900,266 3944,246 Q3988,226 4047,226 Q4109,226 4161.5,247.5 Q4214,269 4247,311 L4160,399 Q4137,372 4108.5,361 Q4080,350 4053,350 Q4027,350 4014,357.5 Q4001,365 4001,379 Q4001,394 4018,403 Q4035,412 4062,419 Q4089,426 4119,436 Q4149,446 4176,463 Q4203,480 4220,508.5 Q4237,537 4237,583 Q4237,654 4183.5,696 Q4130,738 4039,738 Z"/>
+              <Path Fill="{DynamicResource LogoDot}" Data="M4386,737 Q4347,737 4321,710 Q4295,683 4295,645 Q4295,605 4321,578.5 Q4347,552 4386,552 Q4426,552 4451.5,578.5 Q4477,605 4477,645 Q4477,683 4451.5,710 Q4426,737 4386,737 Z"/>
             </Canvas>
           </Viewbox>
           <TextBlock Text="joaolatczuk / essentials" Style="{StaticResource Comment}" FontSize="11.5" Margin="0,10,0,0"/>
         </StackPanel>
 
         <StackPanel DockPanel.Dock="Bottom">
-          <TextBlock Text="// cor de destaque" Style="{StaticResource Comment}" FontSize="11.5" Margin="6,0,0,10"/>
-          <WrapPanel x:Name="Swatches" Margin="4,0,0,10"/>
-          <TextBox x:Name="HexBox" Style="{StaticResource Input}" Margin="6,0,6,0" ToolTip="Digite uma cor em hexadecimal e aperte Enter"/>
+          <TextBlock Text="// tema" Style="{StaticResource Comment}" FontSize="11.5" Margin="6,0,0,10"/>
+          <Border Background="{DynamicResource Sunk}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="9" Padding="3" Margin="6,0,6,0">
+            <UniformGrid Columns="2">
+              <RadioButton x:Name="ThemeDark"  Style="{StaticResource Seg}" Tag="&#xE708;" Content="Escuro" IsChecked="True"/>
+              <RadioButton x:Name="ThemeLight" Style="{StaticResource Seg}" Tag="&#xE706;" Content="Claro"/>
+            </UniformGrid>
+          </Border>
           <Border Height="1" Background="{DynamicResource Line}" Margin="6,18,6,12"/>
           <TextBlock x:Name="Version" Text="v2.0 · winget" Style="{StaticResource Comment}" FontSize="11" Margin="6,0,0,0" Opacity="0.75"/>
         </StackPanel>
@@ -532,7 +568,7 @@
     </Grid>
 
     <!-- ============ DIÁLOGO ============ -->
-    <Grid x:Name="Overlay" Grid.ColumnSpan="2" Grid.RowSpan="2" Background="#B3030807" Visibility="Collapsed">
+    <Grid x:Name="Overlay" Grid.ColumnSpan="2" Grid.RowSpan="2" Background="{DynamicResource Overlay}" Visibility="Collapsed">
       <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="16" Padding="28,24" Width="460" HorizontalAlignment="Center" VerticalAlignment="Center">
         <Border.Effect><DropShadowEffect BlurRadius="48" ShadowDepth="12" Opacity="0.55" Color="#000000"/></Border.Effect>
         <StackPanel>

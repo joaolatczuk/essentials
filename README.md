@@ -17,7 +17,7 @@ Interface inspirada em [joaolatczuk.com.br](https://joaolatczuk.com.br/). Usa o 
 | **04 · Atualizações** | Atualiza todos os programas instalados (`winget upgrade --all`) |
 
 - Quando alguma instalação pede reinício, o app **pergunta antes de reiniciar**.
-- A cor de destaque pode ser trocada no canto inferior esquerdo (amostras ou código hex). O tom dos fundos acompanha a cor escolhida.
+- No canto inferior esquerdo dá para trocar entre o tema **Escuro** e o **Claro**, com as cores do kit de marca. Na primeira vez, o app segue o modo do Windows.
 - Todo o processo fica registrado em `logs/`.
 
 ## Antes de formatar
@@ -62,7 +62,7 @@ powershell -ExecutionPolicy Bypass -File build\build.ps1 -Version 1.0.0
 Gera em `dist/`:
 
 - **`Essentials.exe`**: abre o app sem a janela do console e pede administrador uma vez. Precisa ficar na mesma pasta do `Essentials.ps1` (pode substituir o `INICIAR.bat`).
-- **`Essentials-Setup-1.0.0.exe`**: instala em `Arquivos de Programas\Essentials`, cria atalhos no Menu Iniciar (e na Área de Trabalho, se marcado) e aparece em *Aplicativos instalados* para desinstalar. Na versão instalada, backups, logs e a cor escolhida ficam em **`Documentos\Essentials`**.
+- **`Essentials-Setup-1.0.0.exe`**: instala em `Arquivos de Programas\Essentials`, cria atalhos no Menu Iniciar (e na Área de Trabalho, se marcado) e aparece em *Aplicativos instalados* para desinstalar. Na versão instalada, backups, logs e o tema escolhido ficam em **`Documentos\Essentials`**.
 
 O ícone `assets/essentials.ico` é montado a partir dos PNGs de `assets/icone/` (kit de marca) por `build/make-icon.ps1`. Ao atualizar o kit, copie os novos PNGs para lá e rode o build de novo.
 

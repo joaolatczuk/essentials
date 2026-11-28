@@ -37,81 +37,52 @@ $IconFile  = Join-Path $AssetsDir 'essentials.ico'
 $FontsDir  = Join-Path $AssetsDir 'fontes'
 
 # =====================================================================
-#  TEMA - paleta do site; a cor de destaque muda o tom de tudo
+#  TEMA - cores fixas do kit de marca (essentials-kit-de-marca\3-cores)
+#  Tinta #111418 · Laranja #F76B1C · Laranja claro #FF9A5C (fundo escuro)
+#  Névoa #F2F3F5 · Grafite #5B6270 · Branco #FFFFFF
 # =====================================================================
-$SiteAccent = '#8fc4b2'   # cor de referência da paleta (não mude)
-$DefaultAccent = '#ffffff' # cor usada na primeira vez que o app abre
-$BasePalette = [ordered]@{
-    Deep = '#07100e'; Bg = '#0c1513'; Sunk = '#101c19'; Surface = '#14211e'; Raised = '#1a2a26'
-    Line = '#283a35'; LineHover = '#3a524b'; Ink = '#edf4f1'; Muted = '#a1b5ae'; Flood = '#2f5a4e'
+$Themes = @{
+    escuro = [ordered]@{
+        Deep = '#0b0d10'; Bg = '#111418'; Sunk = '#161a1f'; Surface = '#1a1e24'; Raised = '#22272e'
+        Line = '#2a3038'; LineHover = '#3b424d'; Faint = '#4f5763'; Ink = '#f2f3f5'; Muted = '#a3a9b4'
+        Accent = '#ff9a5c'; AccentSoft = '#1fff9a5c'; AccentInk = '#111418'
+        Amber = '#e3c07a'; Red = '#ec9393'; Overlay = '#b3000000'
+        LogoText = '#ffffff'; LogoDot = '#ff9a5c'     # logo "negativa"
+    }
+    claro = [ordered]@{
+        Deep = '#f2f3f5'; Bg = '#ffffff'; Sunk = '#eaecef'; Surface = '#ffffff'; Raised = '#f2f3f5'
+        Line = '#e1e3e8'; LineHover = '#c5c9d1'; Faint = '#a3a9b4'; Ink = '#111418'; Muted = '#5b6270'
+        Accent = '#f76b1c'; AccentSoft = '#1ff76b1c'; AccentInk = '#ffffff'
+        Amber = '#b7791f'; Red = '#c53030'; Overlay = '#66111418'
+        LogoText = '#111418'; LogoDot = '#f76b1c'     # logo "principal"
+    }
 }
-$Presets = @(
-    @{ n = 'Branco'; c = '#ffffff' }, @{ n = 'Laranja (marca)'; c = '#ff9a5c' }, @{ n = 'Verde (site)'; c = '#8fc4b2' }, @{ n = 'Azul'; c = '#8fb4e6' }, @{ n = 'Lilás'; c = '#b4a2ec' },
-    @{ n = 'Rosa'; c = '#e6a0c4' }, @{ n = 'Âmbar'; c = '#e6bb82' }, @{ n = 'Coral'; c = '#ec9a8a' }
-)
 
 function ConvertTo-Color([string]$hex) { [Windows.Media.ColorConverter]::ConvertFromString($hex) }
-
-function Get-Hsl([Windows.Media.Color]$c) {
-    $r = $c.R / 255.0; $g = $c.G / 255.0; $b = $c.B / 255.0
-    $max = [Math]::Max($r, [Math]::Max($g, $b)); $min = [Math]::Min($r, [Math]::Min($g, $b))
-    $l = ($max + $min) / 2
-    if ($max -eq $min) { return @(0.0, 0.0, $l) }
-    $d = $max - $min
-    $s = if ($l -gt 0.5) { $d / (2 - $max - $min) } else { $d / ($max + $min) }
-    if ($max -eq $r) { $h = ($g - $b) / $d + $(if ($g -lt $b) { 6 } else { 0 }) }
-    elseif ($max -eq $g) { $h = ($b - $r) / $d + 2 }
-    else { $h = ($r - $g) / $d + 4 }
-    return @(($h * 60), $s, $l)
-}
-
-function ConvertFrom-Hsl([double]$h, [double]$s, [double]$l, [byte]$a = 255) {
-    $h = ((($h % 360) + 360) % 360) / 360
-    if ($s -le 0) { $r = $g = $b = $l }
-    else {
-        $q = if ($l -lt 0.5) { $l * (1 + $s) } else { $l + $s - $l * $s }
-        $p = 2 * $l - $q
-        $f = { param($t) if ($t -lt 0) { $t += 1 }; if ($t -gt 1) { $t -= 1 }
-               if ($t -lt 1 / 6) { return $p + ($q - $p) * 6 * $t }
-               if ($t -lt 1 / 2) { return $q }
-               if ($t -lt 2 / 3) { return $p + ($q - $p) * (2 / 3 - $t) * 6 }
-               return $p }
-        $r = & $f ($h + 1 / 3); $g = & $f $h; $b = & $f ($h - 1 / 3)
-    }
-    [Windows.Media.Color]::FromArgb($a, [byte][Math]::Round($r * 255), [byte][Math]::Round($g * 255), [byte][Math]::Round($b * 255))
-}
 
 function Set-Brush($key, [Windows.Media.Color]$color) {
     $br = [Windows.Media.SolidColorBrush]::new($color); $br.Freeze()
     $win.Resources[$key] = $br.psobject.BaseObject   # sem o "embrulho" PSObject, que o WPF rejeita
 }
 
-function Set-Accent([string]$hex, [switch]$NoSave) {
-    if ($hex -notmatch '^#?[0-9a-fA-F]{6}$') { Write-Log "cor inválida: '$hex' (use o formato #8fc4b2)" 'warn'; return }
-    if (-not $hex.StartsWith('#')) { $hex = "#$hex" }
-    $hex = $hex.ToLower()
-    $acc = ConvertTo-Color $hex
-    $accHsl  = Get-Hsl $acc
-    $siteHsl = Get-Hsl (ConvertTo-Color $SiteAccent)
-    $shift   = $accHsl[0] - $siteHsl[0]
-    $satK    = [Math]::Min(1.6, $accHsl[1] / [Math]::Max(0.01, $siteHsl[1]))
+function Get-SystemTheme {
+    # Segue o modo do Windows (Configurações > Personalização > Cores) na primeira vez que o app abre
+    try {
+        $light = Get-ItemPropertyValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'AppsUseLightTheme' -ErrorAction Stop
+        if ($light -eq 1) { return 'claro' }
+    } catch {}
+    return 'escuro'
+}
 
-    # Os tons de fundo seguem o matiz da cor de destaque, mantendo a luminosidade do site
-    foreach ($k in $BasePalette.Keys) {
-        $hsl = Get-Hsl (ConvertTo-Color $BasePalette[$k])
-        Set-Brush $k (ConvertFrom-Hsl ($hsl[0] + $shift) ([Math]::Min(1.0, $hsl[1] * $satK)) $hsl[2])
-    }
-    Set-Brush 'Accent' $acc
-    Set-Brush 'AccentSoft' ([Windows.Media.Color]::FromArgb(0x1F, $acc.R, $acc.G, $acc.B))
-    Set-Brush 'AccentInk' $win.Resources['Bg'].Color
-
-    $script:accent = $hex
-    if ($ui.HexBox -and -not $ui.HexBox.IsKeyboardFocused) { $ui.HexBox.Text = $hex }
-    foreach ($sw in $ui.Swatches.Children) {
-        $sw.BorderBrush = if ($sw.Tag -eq $hex) { $win.Resources['Ink'] } else { [Windows.Media.Brushes]::Transparent }
-    }
+function Set-Theme([string]$name, [switch]$NoSave) {
+    if (-not $Themes.ContainsKey($name)) { $name = 'escuro' }
+    $pal = $Themes[$name]
+    foreach ($k in $pal.Keys) { Set-Brush $k (ConvertTo-Color $pal[$k]) }
+    $script:theme = $name
+    $ui.ThemeDark.IsChecked = ($name -eq 'escuro')
+    $ui.ThemeLight.IsChecked = ($name -eq 'claro')
     Update-WindowIcon
-    if (-not $NoSave) { @{ destaque = $hex } | ConvertTo-Json | Set-Content $ConfigFile -Encoding UTF8 }
+    if (-not $NoSave) { @{ tema = $name } | ConvertTo-Json | Set-Content $ConfigFile -Encoding UTF8 }
 }
 
 function Update-WindowIcon {
@@ -129,7 +100,7 @@ function Add-TermLine([string]$text, [string]$kind) {
     $inl = $ui.TermPara.Inlines
     if ($text) {
         $ts = New-Object Windows.Documents.Run ("{0:HH:mm:ss}  " -f (Get-Date))
-        $ts.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'Line')
+        $ts.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'Faint')
         $inl.Add($ts)
         $run = New-Object Windows.Documents.Run $text
         $key = $KindRes[$kind]; if (-not $key) { $key = 'Ink' }
@@ -300,7 +271,7 @@ function Build-AppCards {
     foreach ($g in $groups) {
         $h = New-Text ("// {0}" -f $g.Name.ToLower()) 12 'Muted' -Mono
         $h.Margin = '0,6,0,12'
-        $cnt = New-Object Windows.Documents.Run ("  ({0})" -f $g.Count); $cnt.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'Line')
+        $cnt = New-Object Windows.Documents.Run ("  ({0})" -f $g.Count); $cnt.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'Faint')
         $h.Inlines.Add($cnt)
         [void]$ui.AppsPanel.Children.Add($h)
 
@@ -429,7 +400,7 @@ function Build-BackupList {
 try {
     $win = [Windows.Markup.XamlReader]::Parse((Get-Content (Join-Path $Root 'lib\ui.xaml') -Raw -Encoding UTF8))
     $ui = @{}
-    foreach ($n in 'Root', 'Swatches', 'HexBox', 'Version', 'Crumb', 'BtnMin', 'BtnMax', 'BtnClose',
+    foreach ($n in 'Root', 'ThemeDark', 'ThemeLight', 'Version', 'Crumb', 'BtnMin', 'BtnMax', 'BtnClose',
                    'NavProgramas', 'NavDrivers', 'NavBackup', 'NavUpdates',
                    'PageProgramas', 'PageDrivers', 'PageBackup', 'PageUpdates',
                    'AppsPanel', 'BtnSelRec', 'BtnSelAll', 'BtnSelNone', 'BtnInstall', 'SelCount',
@@ -444,21 +415,13 @@ try {
         $win.FontFamily = New-Object Windows.Media.FontFamily ([Uri]($FontsDir.TrimEnd('\') + '\')), './#Inter, Segoe UI Variable Text, Segoe UI'
     }
 
-    # Amostras de cor
-    foreach ($p in $Presets) {
-        $sw = New-Object Windows.Controls.Border
-        $sw.Width = 26; $sw.Height = 26; $sw.CornerRadius = 13; $sw.BorderThickness = 2; $sw.Padding = 3
-        $sw.Margin = '0,0,5,6'; $sw.Cursor = 'Hand'; $sw.Tag = $p.c; $sw.ToolTip = $p.n
-        $el = New-Object Windows.Shapes.Ellipse; $el.Fill = New-Object Windows.Media.SolidColorBrush (ConvertTo-Color $p.c)
-        $sw.Child = $el
-        $sw.Add_MouseLeftButtonUp({ Set-Accent $this.Tag })
-        [void]$ui.Swatches.Children.Add($sw)
-    }
-    $saved = $DefaultAccent
-    if (Test-Path $ConfigFile) { try { $saved = (Get-Content $ConfigFile -Raw | ConvertFrom-Json).destaque } catch {} }
-    Set-Accent $saved -NoSave
-    $ui.HexBox.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { Set-Accent $ui.HexBox.Text } })
-    $ui.HexBox.Add_LostKeyboardFocus({ $ui.HexBox.Text = $script:accent })
+    # Tema (escuro / claro); sem escolha salva, segue o modo do Windows
+    $saved = $null
+    if (Test-Path $ConfigFile) { try { $saved = (Get-Content $ConfigFile -Raw | ConvertFrom-Json).tema } catch {} }
+    if (-not $saved) { $saved = Get-SystemTheme }
+    Set-Theme $saved -NoSave
+    $ui.ThemeDark.Add_Checked({ if ($script:theme -ne 'escuro') { Set-Theme 'escuro' } })
+    $ui.ThemeLight.Add_Checked({ if ($script:theme -ne 'claro') { Set-Theme 'claro' } })
 
     # Barra de título
     $ui.BtnMin.Add_Click({ $win.WindowState = 'Minimized' })
