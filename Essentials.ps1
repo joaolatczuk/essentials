@@ -15,8 +15,12 @@ if (-not $isAdmin) {
 Add-Type -Name Win -Namespace Essentials -MemberDefinition @'
 [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow();
 [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+[DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
 '@
 [void][Essentials.Win]::ShowWindow([Essentials.Win]::GetConsoleWindow(), 0)
+# Identidade própria na barra de tarefas: sem isso o Windows agrupa com o PowerShell e mostra o ícone dele
+$AppId = 'JoaoLatczuk.Essentials'
+[void][Essentials.Win]::SetCurrentProcessExplicitAppUserModelID($AppId)
 
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -137,7 +141,8 @@ function Complete-Task {
     Read-Queue
     Set-Busy $false
     if ($j.Done) { & $j.Done $out }
-    if ($j.Reboot) { Request-Reboot }
+    if ($j.Reboot) { [void](Request-Reboot) }
+    if ($script:tweakScanPending -and -not $script:job) { $script:tweakScanPending = $false; Start-TweakScan }
 }
 
 function Read-Queue {
@@ -159,12 +164,13 @@ function Read-Queue {
 }
 
 function Set-Busy([bool]$busy) {
-    foreach ($b in 'BtnInstall', 'BtnScan', 'BtnDrvInstall', 'BtnBackup', 'BtnRestore', 'BtnUpgrade') {
+    foreach ($b in 'BtnInstall', 'BtnScan', 'BtnDrvInstall', 'BtnBackup', 'BtnRestore', 'BtnUpgrade', 'BtnTweakApply', 'BtnTweakReload') {
         $ui[$b].IsEnabled = -not $busy
     }
     if (-not $busy) {
         $ui.BtnDrvInstall.IsEnabled = [bool]($script:drvCards.Values | Where-Object { $_.Toggle.IsChecked })
         $ui.BtnRestore.IsEnabled = [bool]($ui.BackupList.Children | Where-Object { $_.IsChecked })
+        $ui.BtnTweakApply.IsEnabled = [bool]@(Get-TweakChanges).Count
         $ui.Progress.IsIndeterminate = $false
         if ($ui.StatusText.Text -notmatch 'Concluído') { $ui.StatusText.Text = 'pronto' }
     }
@@ -232,7 +238,7 @@ function New-Text($text, $size = 13, $res = 'Ink', [switch]$Mono, [switch]$Bold)
     $t
 }
 
-function New-CardContent($title, $sub, [switch]$Wrap) {
+function New-CardContent($title, $sub, [switch]$Wrap, [switch]$SubWrap) {
     $badge = New-Object Windows.Controls.Border
     $badge.CornerRadius = 6; $badge.Padding = '7,1,7,2'; $badge.Margin = '8,0,0,0'
     $badge.VerticalAlignment = 'Top'; $badge.Visibility = 'Collapsed'
@@ -248,6 +254,7 @@ function New-CardContent($title, $sub, [switch]$Wrap) {
     $sp = New-Object Windows.Controls.StackPanel
     [void]$sp.Children.Add($top)
     $st = New-Text $sub 11.5 'Muted' -Mono; $st.Margin = '0,4,0,0'
+    if ($SubWrap) { $st.TextWrapping = 'Wrap'; $st.TextTrimming = 'None' }
     [void]$sp.Children.Add($st)
     return @{ Panel = $sp; Badge = $badge; BadgeText = $bt }
 }
@@ -265,8 +272,13 @@ $script:cards = [ordered]@{}
 $script:installed = @{}
 $script:drvCards = @{}
 
+function ConvertTo-SearchText([string]$s) {
+    # minúsculas e sem acento: "escritorio" acha "Escritório"
+    ($s.Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}', '').ToLowerInvariant()
+}
+
 function Build-AppCards {
-    $ui.AppsPanel.Children.Clear(); $script:cards.Clear()
+    $ui.AppsPanel.Children.Clear(); $script:cards.Clear(); $script:appGroups = @()
     $groups = $script:apps | Group-Object Categoria
     foreach ($g in $groups) {
         $h = New-Text ("// {0}" -f $g.Name.ToLower()) 12 'Muted' -Mono
@@ -276,6 +288,8 @@ function Build-AppCards {
         [void]$ui.AppsPanel.Children.Add($h)
 
         $wrap = New-Object Windows.Controls.WrapPanel; $wrap.Margin = '0,0,0,14'
+        $grp = @{ Header = $h; Wrap = $wrap; Cards = New-Object Collections.ArrayList }
+        $script:appGroups += $grp
         foreach ($a in $g.Group) {
             $tb = New-Object Windows.Controls.Primitives.ToggleButton
             $tb.Style = $win.FindResource('Card'); $tb.Tag = $a.Key
@@ -286,13 +300,189 @@ function Build-AppCards {
             $tb.ToolTip = if ($a.Source -eq 'msstore') { 'Microsoft Store' } elseif ($a.Instalador) { $a.Instalador } else { 'winget' }
             $tb.Add_Checked({ Update-SelCount }); $tb.Add_Unchecked({ Update-SelCount })
             $c.Toggle = $tb; $c.App = $a
+            $c.Search = ConvertTo-SearchText ("{0} {1} {2}" -f $a.Nome, $a.Id, $a.Categoria)
             Set-Badge $c 'verificando…' 'dim'
             $script:cards[$a.Key] = $c
+            [void]$grp.Cards.Add($c)
             [void]$wrap.Children.Add($tb)
         }
         [void]$ui.AppsPanel.Children.Add($wrap)
     }
     Update-SelCount
+}
+
+# ---------- Busca ----------
+function Update-Filter {
+    $raw = $ui.SearchBox.Text
+    $q = ConvertTo-SearchText $raw.Trim()
+    $ui.SearchHint.Visibility = if ($raw) { 'Collapsed' } else { 'Visible' }
+    $total = 0
+    foreach ($g in $script:appGroups) {
+        $n = 0
+        foreach ($c in $g.Cards) {
+            $hit = (-not $q) -or $c.Search.Contains($q)
+            $c.Toggle.Visibility = if ($hit) { 'Visible' } else { 'Collapsed' }
+            if ($hit) { $n++ }
+        }
+        $vis = if ($n) { 'Visible' } else { 'Collapsed' }
+        $g.Header.Visibility = $vis; $g.Wrap.Visibility = $vis
+        $total += $n
+    }
+    if ($q -and -not $total) {
+        $ui.SearchEmpty.Text = "// nada encontrado para `"$($raw.Trim())`". Dá para adicionar programas no apps.json."
+        $ui.SearchEmpty.Visibility = 'Visible'
+    } else { $ui.SearchEmpty.Visibility = 'Collapsed' }
+    $ui.AppsScroll.ScrollToTop()
+}
+
+# ---------- Perfis ----------
+function Set-ProfileSelection($prof) {
+    $keys = @{}; foreach ($k in $prof.Apps) { $keys[$k] = $true }
+    $marked = 0; $skipped = 0
+    foreach ($c in $script:cards.Values) {
+        $want = $keys.ContainsKey($c.App.Key)
+        $free = -not $script:installed.ContainsKey($c.App.Key)
+        $c.Toggle.IsChecked = $want -and $free
+        if ($want -and $free) { $marked++ } elseif ($want) { $skipped++ }
+    }
+    $unknown = @($prof.Apps | Where-Object { -not $script:cards.Contains($_) })
+    Write-Log ("perfil {0}: {1} programa(s) marcado(s){2}" -f $prof.Nome, $marked, $(if ($skipped) { ", $skipped já instalado(s)" } else { '' })) 'ok'
+    if ($unknown) { Write-Log ("  não estão na lista do apps.json: {0}" -f ($unknown -join ', ')) 'warn' }
+}
+
+function Build-ProfileButtons {
+    $ui.ProfilesPanel.Children.Clear()
+    foreach ($p in @(Get-BuiltinProfiles)) {
+        $b = New-Object Windows.Controls.Button
+        $b.Style = $win.FindResource('Pill'); $b.Content = $p.Nome; $b.Tag = $p
+        $b.ToolTip = if ($p.Descricao) { "{0} · {1} programas" -f $p.Descricao, $p.Apps.Count } else { "{0} programas" -f $p.Apps.Count }
+        $b.Add_Click({ Set-ProfileSelection $this.Tag })
+        if ($p.Destaque) {
+            # perfil especial: estrela e cor da marca
+            $b.Content = "★  $($p.Nome)"; $b.FontWeight = 'SemiBold'
+            $b.SetResourceReference([Windows.Controls.Control]::ForegroundProperty, 'Accent')
+        }
+        [void]$ui.ProfilesPanel.Children.Add($b)
+    }
+}
+
+function New-MenuItem($header, [scriptblock]$onClick, $tag, $hint) {
+    $mi = New-Object Windows.Controls.MenuItem
+    $mi.Header = $header; $mi.Tag = $tag
+    if ($hint) { $mi.InputGestureText = $hint }
+    if ($onClick) { $mi.Add_Click($onClick) } else { $mi.IsEnabled = $false }
+    $mi
+}
+
+function Show-MyProfilesMenu {
+    $cm = New-Object Windows.Controls.ContextMenu
+    $cm.PlacementTarget = $ui.BtnMyProfiles; $cm.Placement = 'Bottom'
+    # o menu abre numa janela própria: leva junto as cores e estilos do tema atual
+    foreach ($k in @($win.Resources.Keys)) { $cm.Resources[$k] = $win.Resources[$k] }
+    $mine = @(Get-UserProfiles)
+    if ($mine) {
+        foreach ($p in $mine) { [void]$cm.Items.Add((New-MenuItem $p.Nome { Set-ProfileSelection $this.Tag } $p ("{0} programas" -f $p.Apps.Count))) }
+    } else {
+        [void]$cm.Items.Add((New-MenuItem 'Nenhum perfil salvo ainda' $null))
+    }
+    [void]$cm.Items.Add((New-Object Windows.Controls.Separator))
+    [void]$cm.Items.Add((New-MenuItem 'Salvar seleção atual…' { Save-MyProfile }))
+    [void]$cm.Items.Add((New-MenuItem 'Importar perfil…' { Import-MyProfile }))
+    [void]$cm.Items.Add((New-MenuItem 'Abrir pasta de perfis' {
+        if (-not (Test-Path $ProfilesDir)) { New-Item -ItemType Directory $ProfilesDir -Force | Out-Null }
+        Start-Process explorer.exe $ProfilesDir }))
+    $cm.IsOpen = $true
+}
+
+function Save-MyProfile {
+    $keys = @($script:cards.Values | Where-Object { $_.Toggle.IsChecked } | ForEach-Object { $_.App.Key })
+    if (-not $keys) { Show-Dialog 'perfis' 'Nada selecionado' 'Marque os programas que quer no perfil e salve de novo.' 'Ok' $null $null $null; return }
+    if (-not (Test-Path $ProfilesDir)) { New-Item -ItemType Directory $ProfilesDir -Force | Out-Null }
+    $dlg = New-Object Microsoft.Win32.SaveFileDialog
+    $dlg.Title = 'Salvar perfil'; $dlg.Filter = 'Perfil do Essentials (*.json)|*.json'
+    $dlg.InitialDirectory = $ProfilesDir; $dlg.FileName = 'meu-perfil.json'
+    if (-not $dlg.ShowDialog($win)) { return }
+    $nome = [IO.Path]::GetFileNameWithoutExtension($dlg.FileName)
+    Save-ProfileFile $dlg.FileName $nome $keys
+    Write-Log ("perfil salvo com {0} programa(s): {1}" -f $keys.Count, $dlg.FileName) 'ok'
+    if ((Split-Path $dlg.FileName -Parent) -ne $ProfilesDir) { Write-Log 'dica: salvo fora da pasta de perfis; use "Importar perfil" no outro PC' 'dim' }
+}
+
+function Import-MyProfile {
+    $dlg = New-Object Microsoft.Win32.OpenFileDialog
+    $dlg.Title = 'Importar perfil'; $dlg.Filter = 'Perfil do Essentials (*.json)|*.json'
+    if (-not $dlg.ShowDialog($win)) { return }
+    try { $p = Read-ProfileFile $dlg.FileName }
+    catch { Show-Dialog 'perfis' 'Arquivo inválido' "Esse arquivo não é um perfil do Essentials.`n$($_.Exception.Message)" 'Ok' $null $null $null; return }
+    if (-not (Test-Path $ProfilesDir)) { New-Item -ItemType Directory $ProfilesDir -Force | Out-Null }
+    $dest = Join-Path $ProfilesDir ([IO.Path]::GetFileName($dlg.FileName))
+    if ($dlg.FileName -ne $dest) { Copy-Item $dlg.FileName $dest -Force }
+    Write-Log "perfil importado: $($p.Nome)" 'ok'
+    Set-ProfileSelection $p
+}
+
+# ---------- Ajustes ----------
+$script:tweakCards = [ordered]@{}
+$TweakGroupOrder = 'Explorador de Arquivos', 'Aparência', 'Desempenho', 'Privacidade e Menu Iniciar', 'Abrir com o Windows', 'Remover apps que vêm com o Windows'
+$TweakGroupHint = @{
+    'Abrir com o Windows' = 'desmarque para o programa não abrir sozinho quando o PC liga'
+    'Remover apps que vêm com o Windows' = 'marque para remover · para ter de volta, reinstale pela Microsoft Store'
+}
+
+function Start-TweakScan {
+    if ($script:job) { $script:tweakScanPending = $true; $ui.TweakHint.Text = '// aguardando a tarefa atual terminar...'; return }
+    $ui.TweakHint.Text = '// lendo os ajustes...'
+    Start-Task { Get-TweakStates } $null { param($r) Build-TweakCards $r } -NoRebootCheck
+}
+
+function Build-TweakCards($items) {
+    $ui.TweaksPanel.Children.Clear(); $script:tweakCards = [ordered]@{}
+    $items = @($items | Where-Object { $_ -and $_.Id })
+    $script:tweaksLoaded = $true
+    $ui.TweakHint.Text = '// estado atual deste PC'
+    foreach ($gname in $TweakGroupOrder) {
+        $list = @($items | Where-Object Grupo -eq $gname)
+        if (-not $list) { continue }
+        $h = New-Text ("// {0}" -f $gname.ToLower()) 12 'Muted' -Mono
+        $h.Margin = '0,6,0,4'
+        [void]$ui.TweaksPanel.Children.Add($h)
+        $hint = $TweakGroupHint[$gname]
+        if ($hint) { $ht = New-Text $hint 11.5 'Faint' -Mono; $ht.Margin = '0,0,0,10'; [void]$ui.TweaksPanel.Children.Add($ht) }
+        else { $h.Margin = '0,6,0,12' }
+        $wrap = New-Object Windows.Controls.WrapPanel; $wrap.Margin = '0,0,0,14'
+        foreach ($t in $list) {
+            $tb = New-Object Windows.Controls.Primitives.ToggleButton
+            $tb.Style = $win.FindResource('Card'); $tb.Width = 330; $tb.Tag = $t.Id
+            $c = New-CardContent $t.Nome $t.Desc -SubWrap
+            $tb.Content = $c.Panel; $tb.IsChecked = [bool]$t.Ativo; $tb.ToolTip = $t.Desc
+            $c.Toggle = $tb; $c.Item = $t
+            $tb.Add_Checked({ Update-TweakCount }); $tb.Add_Unchecked({ Update-TweakCount })
+            $script:tweakCards[$t.Id] = $c
+            [void]$wrap.Children.Add($tb)
+        }
+        [void]$ui.TweaksPanel.Children.Add($wrap)
+    }
+    Update-TweakCount
+}
+
+function Get-TweakChanges {
+    foreach ($c in $script:tweakCards.Values) {
+        $on = [bool]$c.Toggle.IsChecked
+        if ($on -ne [bool]$c.Item.Ativo) { @{ Id = $c.Item.Id; Nome = $c.Item.Nome; On = $on; Tipo = $c.Item.Tipo } }
+    }
+}
+
+function Update-TweakCount {
+    $changes = @(Get-TweakChanges)
+    foreach ($c in $script:tweakCards.Values) {
+        $changed = [bool]$c.Toggle.IsChecked -ne [bool]$c.Item.Ativo
+        if (-not $changed) { Set-Badge $c '' '' }
+        elseif ($c.Item.Tipo -eq 'appx') { Set-Badge $c 'remover' 'err' }
+        else { Set-Badge $c $(if ($c.Toggle.IsChecked) { 'ligar' } else { 'desligar' }) 'warn' }
+    }
+    $ui.TweakCount.Text = if ($script:tweakCards.Count) { "// {0} alteração(ões) para aplicar" -f $changes.Count } else { '' }
+    $ui.BtnTweakApply.IsEnabled = ($changes.Count -gt 0) -and -not $script:job
+    $ui.BtnTweakApply.Content = if ($changes.Count) { "Aplicar $($changes.Count) alteração(ões)" } else { 'Aplicar alterações' }
 }
 
 function Set-AppState($key, $text, $kind) {
@@ -309,7 +499,10 @@ function Update-SelCount {
 }
 
 function Select-Apps([string]$mode) {
+    # Com uma busca ativa, "Todos" e "Limpar" valem só para o que aparece na tela
+    $filtered = [bool]$ui.SearchBox.Text.Trim()
     foreach ($c in $script:cards.Values) {
+        if ($filtered -and $mode -ne 'rec' -and $c.Toggle.Visibility -ne 'Visible') { continue }
         $free = -not $script:installed.ContainsKey($c.App.Key)
         $c.Toggle.IsChecked = switch ($mode) { 'rec' { $free -and $c.App.Recomendado } 'all' { $free } default { $false } }
     }
@@ -401,9 +594,11 @@ try {
     $win = [Windows.Markup.XamlReader]::Parse((Get-Content (Join-Path $Root 'lib\ui.xaml') -Raw -Encoding UTF8))
     $ui = @{}
     foreach ($n in 'Root', 'ThemeDark', 'ThemeLight', 'Version', 'Crumb', 'BtnMin', 'BtnMax', 'BtnClose',
-                   'NavProgramas', 'NavDrivers', 'NavBackup', 'NavUpdates',
-                   'PageProgramas', 'PageDrivers', 'PageBackup', 'PageUpdates',
-                   'AppsPanel', 'BtnSelRec', 'BtnSelAll', 'BtnSelNone', 'BtnInstall', 'SelCount',
+                   'NavProgramas', 'NavAjustes', 'NavDrivers', 'NavBackup', 'NavUpdates',
+                   'PageProgramas', 'PageAjustes', 'PageDrivers', 'PageBackup', 'PageUpdates',
+                   'AppsPanel', 'AppsScroll', 'BtnSelRec', 'BtnSelAll', 'BtnSelNone', 'BtnInstall', 'SelCount',
+                   'SearchBox', 'SearchHint', 'SearchEmpty', 'ProfilesPanel', 'BtnMyProfiles',
+                   'TweaksPanel', 'TweakHint', 'TweakCount', 'BtnTweakApply', 'BtnTweakReload',
                    'GpuPanel', 'BtnNvidia', 'BtnScan', 'DrvHint', 'FirmwareWarn', 'DriversPanel', 'BtnDrvInstall', 'DrvCount',
                    'BtnBackup', 'BackupList', 'BtnRestore', 'BtnOpenBackup', 'BtnUpgrade', 'BtnGoDrivers',
                    'Term', 'TermPara', 'StatusText', 'Progress', 'BtnOpenLog', 'LiveDot',
@@ -434,17 +629,29 @@ try {
     })
 
     # Navegação
-    $pages = @{ NavProgramas = 'PageProgramas'; NavDrivers = 'PageDrivers'; NavBackup = 'PageBackup'; NavUpdates = 'PageUpdates' }
+    $pages = @{ NavProgramas = 'PageProgramas'; NavAjustes = 'PageAjustes'; NavDrivers = 'PageDrivers'; NavBackup = 'PageBackup'; NavUpdates = 'PageUpdates' }
     foreach ($nav in $pages.Keys) {
         $ui[$nav].Add_Checked({
             foreach ($k in $pages.Keys) { $ui[$pages[$k]].Visibility = if ($k -eq $this.Name) { 'Visible' } else { 'Collapsed' } }
             $ui.Crumb.Text = "essentials / " + $this.Content.ToString().ToLower()
+            if ($this.Name -eq 'NavAjustes' -and -not $script:tweaksLoaded -and -not $script:tweakScanPending) { Start-TweakScan }
         })
     }
 
     # Programas
     $script:apps = @(Get-AppList)
     Build-AppCards
+    Build-ProfileButtons
+    $ui.SearchBox.Add_TextChanged({ Update-Filter })
+    $ui.SearchBox.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Escape') { $ui.SearchBox.Clear(); $e.Handled = $true } })
+    $ui.BtnMyProfiles.Add_Click({ Show-MyProfilesMenu })
+    $win.Add_PreviewKeyDown({
+        param($s, $e)
+        if ($e.Key -eq 'F' -and [Windows.Input.Keyboard]::Modifiers -eq 'Control') {
+            $ui.NavProgramas.IsChecked = $true
+            [void]$ui.SearchBox.Focus(); $ui.SearchBox.SelectAll(); $e.Handled = $true
+        }
+    })
     $ui.BtnSelRec.Add_Click({ Select-Apps 'rec' })
     $ui.BtnSelAll.Add_Click({ Select-Apps 'all' })
     $ui.BtnSelNone.Add_Click({ Select-Apps 'none' })
@@ -453,6 +660,21 @@ try {
         if (-not $sel) { Show-Dialog 'apps.json' 'Nada selecionado' 'Clique nos cards dos programas que você quer instalar.' 'Ok' $null $null $null; return }
         foreach ($a in $sel) { Set-AppState $a.Key 'na fila' 'dim' }
         Start-Task { Install-Apps $arg } $sel $null
+    })
+
+    # Ajustes
+    $ui.BtnTweakReload.Add_Click({ Start-TweakScan })
+    $ui.BtnTweakApply.Add_Click({
+        $changes = @(Get-TweakChanges)
+        if (-not $changes) { return }
+        $script:pendingTweaks = $changes
+        $apply = { Start-Task { Set-Tweaks $arg } $script:pendingTweaks { Start-TweakScan } -NoRebootCheck }
+        $removals = @($changes | Where-Object Tipo -eq 'appx')
+        if ($removals) {
+            Show-Dialog 'Remove-AppxPackage' ("Remover {0} app(s) do Windows?" -f $removals.Count) `
+                ("{0}`n`nO Essentials não reinstala esses apps; se precisar de algum depois, baixe pela Microsoft Store." -f (($removals | ForEach-Object { "· $($_.Nome)" }) -join "`n")) `
+                'Remover e aplicar' 'Cancelar' $apply $null
+        } else { & $apply }
     })
 
     # Drivers

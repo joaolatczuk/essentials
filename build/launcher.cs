@@ -8,6 +8,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Essentials")]
 [assembly: AssemblyProduct("Essentials")]
+[assembly: AssemblyCompany("JoaoLatczuk")]
+[assembly: AssemblyCopyright("JoaoLatczuk")]
 [assembly: AssemblyDescription("Instalador pós-formatação")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]

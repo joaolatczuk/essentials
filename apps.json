@@ -1,5 +1,5 @@
 {
-  "_comentario": "Edite esta lista à vontade. 'id' = ID do winget (procure com: winget search nome). 'recomendado': true = instala na opção [1]. 'source' opcional: 'msstore' para apps da Microsoft Store.",
+  "_comentario": "Edite esta lista à vontade. 'id' = ID do winget (procure com: winget search nome). 'recomendado': true = marcado pelo botão Recomendados. 'perfis': seleções prontas (lista de 'id', ou 'nome' para instaladores locais). 'source' opcional: 'msstore' para apps da Microsoft Store.",
   "categorias": [
     {
       "nome": "Navegadores",
@@ -137,6 +137,43 @@
         { "nome": "AnyDesk",            "id": "AnyDesk.AnyDesk",     "recomendado": false },
         { "nome": "Proton VPN",         "id": "Proton.ProtonVPN",    "recomendado": false }
       ]
+    }
+  ],
+  "perfis": [
+    {
+      "nome": "Setup do João",
+      "descricao": "A seleção do João: os recomendados do Essentials",
+      "destaque": true,
+      "apps": [ "Mozilla.Firefox", "RARLab.WinRAR", "Anthropic.Claude", "Google.Antigravity", "Microsoft.VisualStudioCode",
+                "Git.Git", "GitHub.GitHubDesktop", "GitHub.cli", "OpenJS.NodeJS.LTS", "HeidiSQL.HeidiSQL",
+                "Docker.DockerDesktop", "Postman.Postman", "Valve.Steam", "EpicGames.EpicGamesLauncher", "RiotGames.Valorant.BR",
+                "Guru3D.Afterburner", "XP8CLZL93F5Z4P", "9NF8H0H7WMLT", "Nvidia.PhysX", "Microsoft Office / 365",
+                "Discord.Discord", "9NKSQGP7F2NH", "OBSProject.OBSStudio", "Stremio.Stremio" ]
+    },
+    {
+      "nome": "Básico",
+      "descricao": "O que quase todo PC precisa",
+      "apps": [ "Google.Chrome", "RARLab.WinRAR", "VideoLAN.VLC", "9NKSQGP7F2NH", "Spotify.Spotify", "voidtools.Everything", "SumatraPDF.SumatraPDF", "Microsoft.PowerToys" ]
+    },
+    {
+      "nome": "Gamer",
+      "descricao": "Lojas de jogos, drivers, voz e gravação",
+      "apps": [ "Valve.Steam", "EpicGames.EpicGamesLauncher", "ElectronicArts.EADesktop", "Ubisoft.Connect", "Blizzard.BattleNet",
+                "Discord.Discord", "MedalB.V.Medal", "OBSProject.OBSStudio", "Guru3D.Afterburner", "REALiX.HWiNFO",
+                "XP8CLZL93F5Z4P", "9NF8H0H7WMLT", "Nvidia.PhysX", "Logitech.GHUB", "Google.Chrome", "RARLab.WinRAR" ]
+    },
+    {
+      "nome": "Dev",
+      "descricao": "Programação, terminal e IA para código",
+      "apps": [ "Microsoft.VisualStudioCode", "Git.Git", "GitHub.GitHubDesktop", "GitHub.cli", "OpenJS.NodeJS.LTS", "Python.Python.3.13",
+                "Docker.DockerDesktop", "Postman.Postman", "Notepad++.Notepad++", "Microsoft.WindowsTerminal", "HeidiSQL.HeidiSQL",
+                "Anthropic.ClaudeCode", "Anthropic.Claude", "Microsoft.PowerToys", "Google.Chrome", "RARLab.WinRAR" ]
+    },
+    {
+      "nome": "Escritório",
+      "descricao": "Documentos, reuniões e nuvem",
+      "apps": [ "Microsoft Office / 365", "SumatraPDF.SumatraPDF", "Google.GoogleDrive", "Zoom.Zoom", "9NKSQGP7F2NH",
+                "Anthropic.Claude", "OpenAI.ChatGPT", "Bitwarden.Bitwarden", "Google.Chrome", "RARLab.WinRAR" ]
     }
   ]
 }

@@ -311,6 +311,93 @@
       </Setter>
     </Style>
 
+    <!-- Caixa de busca (lupa à esquerda) -->
+    <Style TargetType="TextBox" x:Key="Search">
+      <Setter Property="Background" Value="{DynamicResource Sunk}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="CaretBrush" Value="{DynamicResource Ink}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="9">
+              <Grid>
+                <TextBlock Text="&#xE721;" FontFamily="{DynamicResource Icons}" FontSize="13" Foreground="{DynamicResource Muted}"
+                           VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False"/>
+                <ScrollViewer x:Name="PART_ContentHost" Margin="34,8,10,8" VerticalAlignment="Center"/>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource LineHover}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Botão pequeno (perfis) -->
+    <Style x:Key="Pill" TargetType="Button" BasedOn="{StaticResource Ghost}">
+      <Setter Property="Padding" Value="12,7"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+    </Style>
+
+    <!-- Menu "Meus perfis" -->
+    <Style TargetType="ContextMenu">
+      <Setter Property="Background" Value="{DynamicResource Surface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContextMenu">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
+              <StackPanel IsItemsHost="True"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="MenuItem">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="MenuItem">
+            <Border x:Name="b" Background="Transparent" CornerRadius="7" Padding="12,8" MinWidth="240">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Foreground="{DynamicResource Muted}" FontSize="11.5" Margin="16,0,0,0" VerticalAlignment="Center"/>
+                <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+              </DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource Raised}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="Separator">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Separator">
+            <Border Height="1" Background="{DynamicResource Line}" Margin="8,4"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style TargetType="ProgressBar">
       <Setter Property="Height" Value="4"/>
       <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
@@ -373,9 +460,10 @@
         <StackPanel>
           <TextBlock Text="// menu" Style="{StaticResource Comment}" FontSize="11.5" Margin="6,0,0,8"/>
           <RadioButton x:Name="NavProgramas" Style="{StaticResource Nav}" Tag="01" Content="Programas" IsChecked="True"/>
-          <RadioButton x:Name="NavDrivers"   Style="{StaticResource Nav}" Tag="02" Content="Drivers"/>
-          <RadioButton x:Name="NavBackup"    Style="{StaticResource Nav}" Tag="03" Content="Backup"/>
-          <RadioButton x:Name="NavUpdates"   Style="{StaticResource Nav}" Tag="04" Content="Atualizações"/>
+          <RadioButton x:Name="NavAjustes"   Style="{StaticResource Nav}" Tag="02" Content="Ajustes"/>
+          <RadioButton x:Name="NavDrivers"   Style="{StaticResource Nav}" Tag="03" Content="Drivers"/>
+          <RadioButton x:Name="NavBackup"    Style="{StaticResource Nav}" Tag="04" Content="Backup"/>
+          <RadioButton x:Name="NavUpdates"   Style="{StaticResource Nav}" Tag="05" Content="Atualizações"/>
         </StackPanel>
       </DockPanel>
     </Border>
@@ -395,25 +483,42 @@
       <Grid x:Name="PageProgramas" Grid.Row="1">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
           <RowDefinition/>
           <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <DockPanel Margin="36,8,36,18">
-          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
-            <Button x:Name="BtnSelRec"  Style="{StaticResource Ghost}" Content="Recomendados" Margin="0,0,8,0"/>
-            <Button x:Name="BtnSelAll"  Style="{StaticResource Ghost}" Content="Todos" Margin="0,0,8,0"/>
-            <Button x:Name="BtnSelNone" Style="{StaticResource Ghost}" Content="Limpar"/>
-          </StackPanel>
+        <StackPanel Margin="36,8,36,18">
+          <Border Style="{StaticResource Chip}"><TextBlock Text="apps.json" Style="{StaticResource ChipText}"/></Border>
+          <TextBlock Text="Programas" Style="{StaticResource H1}"/>
+          <TextBlock Text="Escolha o que instalar. O que já existe no PC aparece como instalado e é pulado." Style="{StaticResource Sub}"/>
+        </StackPanel>
+        <!-- Busca + seleção rápida, e embaixo os perfis -->
+        <StackPanel Grid.Row="1" Margin="36,0,36,16">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button x:Name="BtnSelRec"  Style="{StaticResource Ghost}" Content="Recomendados" Margin="0,0,8,0"/>
+              <Button x:Name="BtnSelAll"  Style="{StaticResource Ghost}" Content="Todos" Margin="0,0,8,0"/>
+              <Button x:Name="BtnSelNone" Style="{StaticResource Ghost}" Content="Limpar"/>
+            </StackPanel>
+            <Grid Width="320" HorizontalAlignment="Left" Margin="0,0,16,0">
+              <TextBox x:Name="SearchBox" Style="{StaticResource Search}"/>
+              <TextBlock x:Name="SearchHint" Text="Buscar programa…   Ctrl+F" Foreground="{DynamicResource Muted}" FontSize="13"
+                         VerticalAlignment="Center" Margin="36,0,0,0" IsHitTestVisible="False"/>
+            </Grid>
+          </DockPanel>
+          <WrapPanel Margin="0,12,0,0">
+            <TextBlock Text="// perfis" Style="{StaticResource Comment}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <StackPanel x:Name="ProfilesPanel" Orientation="Horizontal"/>
+            <Button x:Name="BtnMyProfiles" Style="{StaticResource Pill}" Content="Meus perfis  &#x25BE;" Margin="0"/>
+          </WrapPanel>
+        </StackPanel>
+        <ScrollViewer x:Name="AppsScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="36,0,24,0">
           <StackPanel>
-            <Border Style="{StaticResource Chip}"><TextBlock Text="apps.json" Style="{StaticResource ChipText}"/></Border>
-            <TextBlock Text="Programas" Style="{StaticResource H1}"/>
-            <TextBlock Text="Escolha o que instalar. O que já existe no PC aparece como instalado e é pulado." Style="{StaticResource Sub}"/>
+            <TextBlock x:Name="SearchEmpty" Style="{StaticResource Comment}" Margin="0,6,0,0" Visibility="Collapsed"/>
+            <StackPanel x:Name="AppsPanel" Margin="0,0,0,12"/>
           </StackPanel>
-        </DockPanel>
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="36,0,24,0">
-          <StackPanel x:Name="AppsPanel" Margin="0,0,0,12"/>
         </ScrollViewer>
-        <Border Grid.Row="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="36,14">
+        <Border Grid.Row="3" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="36,14">
           <DockPanel>
             <Button x:Name="BtnInstall" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Instalar selecionados"/>
             <TextBlock x:Name="SelCount" Style="{StaticResource Comment}" FontSize="12.5" VerticalAlignment="Center"/>
@@ -421,7 +526,38 @@
         </Border>
       </Grid>
 
-      <!-- ==== 02 DRIVERS ==== -->
+      <!-- ==== 02 AJUSTES ==== -->
+      <Grid x:Name="PageAjustes" Grid.Row="1" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="36,8,36,18">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+            <Button x:Name="BtnTweakReload" Style="{StaticResource Ghost}" Content="Recarregar"/>
+          </StackPanel>
+          <StackPanel>
+            <Border Style="{StaticResource Chip}"><TextBlock Text="tweaks" Style="{StaticResource ChipText}"/></Border>
+            <TextBlock Text="Ajustes" Style="{StaticResource H1}"/>
+            <TextBlock Text="O que está marcado já vale neste PC. Marque ou desmarque e clique em Aplicar; dá para desfazer depois." Style="{StaticResource Sub}"/>
+          </StackPanel>
+        </DockPanel>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="36,0,24,0">
+          <StackPanel>
+            <TextBlock x:Name="TweakHint" Text="// lendo os ajustes..." Style="{StaticResource Comment}" Margin="0,6,0,12"/>
+            <StackPanel x:Name="TweaksPanel" Margin="0,0,0,12"/>
+          </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="36,14">
+          <DockPanel>
+            <Button x:Name="BtnTweakApply" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Aplicar alterações" IsEnabled="False"/>
+            <TextBlock x:Name="TweakCount" Style="{StaticResource Comment}" FontSize="12.5" VerticalAlignment="Center"/>
+          </DockPanel>
+        </Border>
+      </Grid>
+
+      <!-- ==== 03 DRIVERS ==== -->
       <Grid x:Name="PageDrivers" Grid.Row="1" Visibility="Collapsed">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/>
@@ -458,7 +594,7 @@
         </Border>
       </Grid>
 
-      <!-- ==== 03 BACKUP ==== -->
+      <!-- ==== 04 BACKUP ==== -->
       <Grid x:Name="PageBackup" Grid.Row="1" Visibility="Collapsed">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/>
@@ -505,7 +641,7 @@
         </Grid>
       </Grid>
 
-      <!-- ==== 04 ATUALIZAÇÕES ==== -->
+      <!-- ==== 05 ATUALIZAÇÕES ==== -->
       <Grid x:Name="PageUpdates" Grid.Row="1" Visibility="Collapsed">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/>
