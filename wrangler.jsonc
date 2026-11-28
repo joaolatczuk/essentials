@@ -1,0 +1,13 @@
+// Site de download (pasta site/), publicado na Cloudflare pelo Workers Builds.
+// O build command do painel copia o apps.json para dentro de site/ antes do deploy:
+//   cp apps.json site/apps.json
+{
+  "name": "essentials",
+  "compatibility_date": "2026-11-28",
+  "assets": {
+    "directory": "./site"
+  },
+  "routes": [
+    { "pattern": "essentials.joaolatczuk.com.br", "custom_domain": true }
+  ]
+}
