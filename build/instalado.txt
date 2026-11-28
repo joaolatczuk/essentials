@@ -1,0 +1,1 @@
+Instalado pelo Essentials-Setup. Backups, logs e config ficam em Documentos\Essentials.

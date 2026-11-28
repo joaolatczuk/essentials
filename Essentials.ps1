@@ -21,10 +21,13 @@ Add-Type -Name Win -Namespace Essentials -MemberDefinition @'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 
-$LogDir   = Join-Path $Root 'logs'
+# Versão instalada (Arquivos de Programas): dados do usuário ficam em Documentos\Essentials
+$DataDir  = if (Test-Path (Join-Path $Root '.instalado')) { Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Essentials' } else { $Root }
+if (-not (Test-Path $DataDir)) { New-Item -ItemType Directory $DataDir -Force | Out-Null }
+$LogDir   = Join-Path $DataDir 'logs'
 $LogFile  = Join-Path $LogDir ("essentials-{0:yyyy-MM-dd_HH-mm}.log" -f (Get-Date))
 $CoreFile = Join-Path $Root 'lib\core.ps1'
-$ConfigFile = Join-Path $Root 'config.json'
+$ConfigFile = Join-Path $DataDir 'config.json'
 $sync = [hashtable]::Synchronized(@{ Queue = New-Object 'System.Collections.Concurrent.ConcurrentQueue[object]'; Reboot = $false })
 . $CoreFile
 
@@ -157,7 +160,7 @@ function Start-Task([scriptblock]$work, $arg, [scriptblock]$onDone, [switch]$NoR
     if ($script:job) { Write-Log "aguarde a tarefa atual terminar" 'warn'; return }
     $rs = [runspacefactory]::CreateRunspace()
     $rs.ApartmentState = 'STA'; $rs.ThreadOptions = 'ReuseThread'; $rs.Open()
-    foreach ($v in 'sync', 'Root', 'LogFile', 'arg') { $rs.SessionStateProxy.SetVariable($v, (Get-Variable $v -ValueOnly)) }
+    foreach ($v in 'sync', 'Root', 'DataDir', 'LogFile', 'arg') { $rs.SessionStateProxy.SetVariable($v, (Get-Variable $v -ValueOnly)) }
     $ps = [powershell]::Create(); $ps.Runspace = $rs
     [void]$ps.AddScript("[Console]::OutputEncoding = [Text.Encoding]::UTF8`n. '$CoreFile'`n" + $work.ToString())
     $script:job = @{ PS = $ps; RS = $rs; Handle = $ps.BeginInvoke(); Done = $onDone; Reboot = -not $NoRebootCheck }

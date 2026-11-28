@@ -51,3 +51,16 @@ lib/core.ps1       instalação, drivers, backup
 apps.json          lista de programas
 instaladores/      instaladores locais (não versionados)
 ```
+
+## Gerar o .exe e o instalador
+
+```
+powershell -ExecutionPolicy Bypass -File build\build.ps1 -Version 1.0.0
+```
+
+Gera em `dist/`:
+
+- **`Essentials.exe`**: abre o app sem a janela do console e pede administrador uma vez. Precisa ficar na mesma pasta do `Essentials.ps1` (pode substituir o `INICIAR.bat`).
+- **`Essentials-Setup-1.0.0.exe`**: instala em `Arquivos de Programas\Essentials`, cria atalhos no Menu Iniciar (e na Área de Trabalho, se marcado) e aparece em *Aplicativos instalados* para desinstalar. Na versão instalada, backups, logs e a cor escolhida ficam em **`Documentos\Essentials`**.
+
+Use `-ComInstaladores` para embutir a pasta `instaladores/` no setup (ele fica bem maior). Requer o [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`); o launcher é compilado com o `csc` do .NET Framework, que já vem no Windows.

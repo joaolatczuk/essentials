@@ -2,8 +2,12 @@
 # Comunica com a tela pela fila $sync.Queue (mensagens: log, status, progress).
 
 $AppsFile  = Join-Path $Root 'apps.json'
-$BackupDir = Join-Path $Root 'backup'
-$LogDir    = Join-Path $Root 'logs'
+# Versão instalada (Arquivos de Programas): dados do usuário ficam em Documentos\Essentials
+if (-not $DataDir) {
+    $DataDir = if (Test-Path (Join-Path $Root '.instalado')) { Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Essentials' } else { $Root }
+}
+$BackupDir = Join-Path $DataDir 'backup'
+$LogDir    = Join-Path $DataDir 'logs'
 if (-not $LogFile) { $LogFile = Join-Path $LogDir ("essentials-{0:yyyy-MM-dd_HH-mm}.log" -f (Get-Date)) }
 
 # ---------- Comunicação com a tela ----------

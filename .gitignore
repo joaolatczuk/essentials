@@ -6,3 +6,7 @@ instaladores/*
 backup/
 logs/
 config.json
+
+# gerados pelo build
+dist/
+build/essentials.ico
