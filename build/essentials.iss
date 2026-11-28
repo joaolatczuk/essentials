@@ -19,7 +19,7 @@ PrivilegesRequired=admin
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#Src}\dist
 OutputBaseFilename=Essentials-Setup-{#AppVersion}
-SetupIconFile=essentials.ico
+SetupIconFile={#Src}\assets\essentials.ico
 UninstallDisplayIcon={app}\Essentials.exe
 WizardStyle=modern
 Compression=lzma2/max
@@ -37,6 +37,7 @@ Source: "{#Src}\dist\Essentials.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Src}\Essentials.ps1";      DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Src}\apps.json";           DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Src}\lib\*";               DestDir: "{app}\lib"; Flags: ignoreversion recursesubdirs
+Source: "{#Src}\assets\*";            DestDir: "{app}\assets"; Flags: ignoreversion recursesubdirs
 #ifdef ComInstaladores
 Source: "{#Src}\instaladores\*";      DestDir: "{app}\instaladores"; Excludes: ".gitkeep"; Flags: ignoreversion recursesubdirs skipifsourcedoesntexist
 #endif
