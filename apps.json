@@ -2,6 +2,53 @@
   "_comentario": "Edite esta lista à vontade. 'id' = ID do winget (procure com: winget search nome). 'recomendado': true = instala na opção [1]. 'source' opcional: 'msstore' para apps da Microsoft Store.",
   "categorias": [
     {
+      "nome": "Navegadores",
+      "apps": [
+        { "nome": "Google Chrome",           "id": "Google.Chrome",   "recomendado": false },
+        { "nome": "Firefox",                 "id": "Mozilla.Firefox", "recomendado": true },
+        { "nome": "Brave",                   "id": "Brave.Brave",     "recomendado": false },
+        { "nome": "Opera GX (para jogos)",   "id": "Opera.OperaGX",   "recomendado": false }
+      ]
+    },
+    {
+      "nome": "Utilitários do Windows",
+      "apps": [
+        { "nome": "PowerToys",                         "id": "Microsoft.PowerToys",             "recomendado": false },
+        { "nome": "Everything (busca de arquivos)",    "id": "voidtools.Everything",            "recomendado": false },
+        { "nome": "ShareX (print e gravação de tela)", "id": "ShareX.ShareX",                   "recomendado": false },
+        { "nome": "Windows Terminal",                  "id": "Microsoft.WindowsTerminal",       "recomendado": false },
+        { "nome": "Revo Uninstaller",                  "id": "RevoUninstaller.RevoUninstaller", "recomendado": false },
+        { "nome": "WizTree (espaço em disco)",         "id": "AntibodySoftware.WizTree",        "recomendado": false }
+      ]
+    },
+    {
+      "nome": "Compactadores (ZIP / RAR / 7z)",
+      "apps": [
+        { "nome": "7-Zip",           "id": "7zip.7zip",          "recomendado": false },
+        { "nome": "WinRAR (grátis)", "id": "RARLab.WinRAR",      "recomendado": true },
+        { "nome": "NanaZip",         "id": "M2Team.NanaZip",     "recomendado": false },
+        { "nome": "PeaZip",          "id": "Giorgiotani.Peazip", "recomendado": false },
+        { "nome": "Bandizip",        "id": "Bandisoft.Bandizip", "recomendado": false }
+      ]
+    },
+    {
+      "nome": "Inteligência Artificial",
+      "apps": [
+        { "nome": "Claude (desktop)",             "id": "Anthropic.Claude",     "recomendado": true },
+        { "nome": "Claude Code (terminal)",       "id": "Anthropic.ClaudeCode", "recomendado": false },
+        { "nome": "Google Antigravity",           "id": "Google.Antigravity",   "recomendado": true },
+        { "nome": "ChatGPT (desktop)",            "id": "OpenAI.ChatGPT",       "recomendado": false },
+        { "nome": "Codex CLI (OpenAI)",           "id": "OpenAI.Codex",         "recomendado": false },
+        { "nome": "Microsoft Copilot",            "id": "9NHT9RB2F4HD", "source": "msstore", "recomendado": false },
+        { "nome": "Perplexity",                   "id": "9P9XG917PWCJ", "source": "msstore", "recomendado": false },
+        { "nome": "Comet (navegador Perplexity)", "id": "Perplexity.Comet",     "recomendado": false },
+        { "nome": "Cursor",                       "id": "Anysphere.Cursor",     "recomendado": false },
+        { "nome": "Windsurf",                     "id": "Codeium.Windsurf",     "recomendado": false },
+        { "nome": "Ollama (IA local)",            "id": "Ollama.Ollama",        "recomendado": false },
+        { "nome": "LM Studio (IA local)",         "id": "ElementLabs.LMStudio", "recomendado": false }
+      ]
+    },
+    {
       "nome": "Desenvolvimento",
       "apps": [
         { "nome": "VS Code",        "id": "Microsoft.VisualStudioCode", "recomendado": true },
@@ -10,12 +57,16 @@
         { "nome": "GitHub CLI",     "id": "GitHub.cli",                 "recomendado": true },
         { "nome": "Node.js LTS",    "id": "OpenJS.NodeJS.LTS",          "recomendado": true },
         { "nome": "HeidiSQL",       "id": "HeidiSQL.HeidiSQL",          "recomendado": true },
+        { "nome": "Python 3.13",    "id": "Python.Python.3.13",         "recomendado": false },
+        { "nome": "Docker Desktop", "id": "Docker.DockerDesktop",       "recomendado": true },
+        { "nome": "Postman",        "id": "Postman.Postman",            "recomendado": true },
+        { "nome": "Notepad++",      "id": "Notepad++.Notepad++",        "recomendado": false },
         {
           "nome": "VMware Workstation 17.6.4",
           "instalador": "instaladores\\VMware-workstation-full-17.6.4-24832109.exe",
           "args": "/s /v\"/qn EULAS_AGREED=1 AUTOSOFTWAREUPDATE=0 DATACOLLECTION=0 ADDLOCAL=ALL REBOOT=ReallySuppress\"",
           "detectar": "VMware Workstation",
-          "recomendado": true
+          "recomendado": false
         }
       ]
     },
@@ -23,18 +74,26 @@
       "nome": "Jogos",
       "apps": [
         { "nome": "Steam",                       "id": "Valve.Steam",                  "recomendado": true },
+        { "nome": "Epic Games Launcher",         "id": "EpicGames.EpicGamesLauncher",  "recomendado": true },
+        { "nome": "EA App",                      "id": "ElectronicArts.EADesktop",     "recomendado": false },
+        { "nome": "Ubisoft Connect",             "id": "Ubisoft.Connect",              "recomendado": false },
+        { "nome": "Battle.net",                  "id": "Blizzard.BattleNet",           "recomendado": false },
         { "nome": "VALORANT (servidor Brasil)",  "id": "RiotGames.Valorant.BR",        "recomendado": true },
-        { "nome": "League of Legends (Brasil)",  "id": "RiotGames.LeagueOfLegends.BR", "recomendado": true },
-        { "nome": "Medal (clipes)",              "id": "MedalB.V.Medal",               "recomendado": true }
+        { "nome": "League of Legends (Brasil)",  "id": "RiotGames.LeagueOfLegends.BR", "recomendado": false },
+        { "nome": "Medal (clipes)",              "id": "MedalB.V.Medal",               "recomendado": false },
+        { "nome": "MSI Afterburner (FPS)",       "id": "Guru3D.Afterburner",           "recomendado": true }
       ]
     },
     {
       "nome": "Hardware / Periféricos",
       "apps": [
-        { "nome": "NVIDIA App (drivers)",   "id": "XP8CLZL93F5Z4P", "source": "msstore", "recomendado": true },
-        { "nome": "NVIDIA Control Panel",   "id": "9NF8H0H7WMLT",   "source": "msstore", "recomendado": true },
-        { "nome": "NVIDIA PhysX",           "id": "Nvidia.PhysX",                        "recomendado": true },
-        { "nome": "Logitech G HUB",         "id": "Logitech.GHUB",                       "recomendado": true }
+        { "nome": "NVIDIA App (drivers)",            "id": "XP8CLZL93F5Z4P", "source": "msstore", "recomendado": true },
+        { "nome": "NVIDIA Control Panel",            "id": "9NF8H0H7WMLT",   "source": "msstore", "recomendado": true },
+        { "nome": "NVIDIA PhysX",                    "id": "Nvidia.PhysX",                        "recomendado": true },
+        { "nome": "Logitech G HUB",                  "id": "Logitech.GHUB",                       "recomendado": false },
+        { "nome": "HWiNFO (sensores)",               "id": "REALiX.HWiNFO",                       "recomendado": false },
+        { "nome": "CPU-Z",                           "id": "CPUID.CPU-Z",                         "recomendado": false },
+        { "nome": "CrystalDiskInfo (saúde do disco)", "id": "CrystalDewWorld.CrystalDiskInfo",    "recomendado": false }
       ]
     },
     {
@@ -45,15 +104,38 @@
           "instalador": "instaladores\\OfficeSetup.exe",
           "detectar": ["Microsoft 365 - ", "Microsoft Office "],
           "recomendado": true
-        }
+        },
+        { "nome": "LibreOffice",           "id": "TheDocumentFoundation.LibreOffice", "recomendado": false },
+        { "nome": "SumatraPDF (leitor de PDF)", "id": "SumatraPDF.SumatraPDF",       "recomendado": false },
+        { "nome": "Google Drive",          "id": "Google.GoogleDrive",                "recomendado": false }
       ]
     },
     {
-      "nome": "Comunicação e Mídia",
+      "nome": "Comunicação",
       "apps": [
-        { "nome": "Discord",    "id": "Discord.Discord",      "recomendado": true },
-        { "nome": "OBS Studio", "id": "OBSProject.OBSStudio", "recomendado": true },
-        { "nome": "Stremio",    "id": "Stremio.Stremio",      "recomendado": true }
+        { "nome": "Discord",  "id": "Discord.Discord",                               "recomendado": true },
+        { "nome": "WhatsApp", "id": "9NKSQGP7F2NH", "source": "msstore",             "recomendado": true },
+        { "nome": "Telegram", "id": "Telegram.TelegramDesktop",                      "recomendado": false },
+        { "nome": "Zoom",     "id": "Zoom.Zoom",                                     "recomendado": false }
+      ]
+    },
+    {
+      "nome": "Mídia",
+      "apps": [
+        { "nome": "OBS Studio",                     "id": "OBSProject.OBSStudio",                "recomendado": true },
+        { "nome": "Stremio",                        "id": "Stremio.Stremio",                     "recomendado": true },
+        { "nome": "VLC",                            "id": "VideoLAN.VLC",                        "recomendado": false },
+        { "nome": "Spotify",                        "id": "Spotify.Spotify",                     "recomendado": false },
+        { "nome": "K-Lite Codec Pack",              "id": "CodecGuide.K-LiteCodecPack.Standard", "recomendado": false },
+        { "nome": "HandBrake (converter vídeos)",   "id": "HandBrake.HandBrake",                 "recomendado": false }
+      ]
+    },
+    {
+      "nome": "Segurança e Acesso Remoto",
+      "apps": [
+        { "nome": "Bitwarden (senhas)", "id": "Bitwarden.Bitwarden", "recomendado": false },
+        { "nome": "AnyDesk",            "id": "AnyDesk.AnyDesk",     "recomendado": false },
+        { "nome": "Proton VPN",         "id": "Proton.ProtonVPN",    "recomendado": false }
       ]
     }
   ]
