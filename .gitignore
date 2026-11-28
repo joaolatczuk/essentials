@@ -5,6 +5,7 @@ instaladores/*
 # dados locais deste PC
 backup/
 logs/
+perfis/
 config.json
 
 # gerados pelo build

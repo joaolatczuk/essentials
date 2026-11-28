@@ -11,10 +11,11 @@ Interface inspirada em [joaolatczuk.com.br](https://joaolatczuk.com.br/). Usa o 
 
 | Tela | O que faz |
 |---|---|
-| **01 · Programas** | Instala os programas do `apps.json` (winget, Microsoft Store ou instalador local) |
-| **02 · Drivers** | Mostra as placas de vídeo e instala drivers do Windows Update. O NVIDIA App cuida do driver Game Ready |
-| **03 · Backup** | Salva a lista de programas deste PC antes de formatar e restaura depois |
-| **04 · Atualizações** | Atualiza todos os programas instalados (`winget upgrade --all`) |
+| **01 · Programas** | Instala os programas do `apps.json` (winget, Microsoft Store ou instalador local). Tem busca (**Ctrl+F**) e perfis prontos |
+| **02 · Ajustes** | Liga e desliga ajustes do Windows, escolhe o que abre com o PC e remove apps que vêm com o Windows |
+| **03 · Drivers** | Mostra as placas de vídeo e instala drivers do Windows Update. O NVIDIA App cuida do driver Game Ready |
+| **04 · Backup** | Salva a lista de programas deste PC antes de formatar e restaura depois |
+| **05 · Atualizações** | Atualiza todos os programas instalados (`winget upgrade --all`) |
 
 - Quando alguma instalação pede reinício, o app **pergunta antes de reiniciar**.
 - No canto inferior esquerdo dá para trocar entre o tema **Escuro** e o **Claro**, com as cores do kit de marca. Na primeira vez, o app segue o modo do Windows.
@@ -24,6 +25,20 @@ Interface inspirada em [joaolatczuk.com.br](https://joaolatczuk.com.br/). Usa o 
 
 1. Abra a tela **Backup** e clique em **Fazer backup agora**.
 2. Copie a pasta `Essentials` inteira para um pen drive ou para a nuvem.
+
+## Perfis
+
+Na tela **Programas**, os botões **Básico**, **Gamer**, **Dev** e **Escritório** marcam um conjunto pronto de programas (os que já estão instalados são pulados). Eles ficam na seção `perfis` do `apps.json`:
+
+```json
+{ "nome": "Gamer", "descricao": "Lojas de jogos, drivers, voz e gravação", "apps": [ "Valve.Steam", "Discord.Discord" ] }
+```
+
+Em **Meus perfis** dá para salvar a seleção atual num arquivo `.json`, importar o perfil de outra pessoa e abrir a pasta `perfis/`, onde eles ficam guardados.
+
+## Ajustes
+
+A tela **Ajustes** mostra o estado atual de cada ajuste deste PC: o que está marcado já vale. Marque ou desmarque e clique em **Aplicar**. Os ajustes do Windows e os programas que abrem com o PC podem ser desfeitos do mesmo jeito. Já os apps removidos só voltam reinstalando pela Microsoft Store, e o app pede confirmação antes de remover. Alguns ajustes reiniciam o Explorador para valer na hora, e a barra de tarefas pisca.
 
 ## Adicionar programas
 
@@ -65,5 +80,7 @@ Gera em `dist/`:
 - **`Essentials-Setup-1.0.0.exe`**: instala em `Arquivos de Programas\Essentials`, cria atalhos no Menu Iniciar (e na Área de Trabalho, se marcado) e aparece em *Aplicativos instalados* para desinstalar. Na versão instalada, backups, logs e o tema escolhido ficam em **`Documentos\Essentials`**.
 
 O ícone `assets/essentials.ico` é montado a partir dos PNGs de `assets/icone/` (kit de marca) por `build/make-icon.ps1`. Ao atualizar o kit, copie os novos PNGs para lá e rode o build de novo.
+
+**Assinatura (opcional):** sem assinatura, o pedido de permissão do Windows mostra "Editor desconhecido". Se houver no seu usuário um certificado de assinatura de código com "JoaoLatczuk" no nome (ou passando `-Certificado <thumbprint>`), o build assina o `Essentials.exe` e o instalador, e passa a aparecer "Editor verificado: JoaoLatczuk". Para isso valer em qualquer PC, o certificado precisa ser emitido por uma autoridade certificadora. O `build/make-cert.ps1` cria um autoassinado, que só vale no PC onde for marcado como confiável.
 
 Use `-ComInstaladores` para embutir a pasta `instaladores/` no setup (ele fica bem maior). Requer o [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`); o launcher é compilado com o `csc` do .NET Framework, que já vem no Windows.

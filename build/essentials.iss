@@ -10,7 +10,7 @@ AppId={{6B0E9F3A-4C2D-4E8B-9A71-3F5C2D8E1A47}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=Joao Latczuk
+AppPublisher=JoaoLatczuk
 AppPublisherURL=https://joaolatczuk.com.br/
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
@@ -49,10 +49,10 @@ Source: "instalado.txt"; DestDir: "{app}"; DestName: ".instalado"; Flags: ignore
 Name: "{app}\instaladores"
 
 [Icons]
-Name: "{group}\{#AppName}";         Filename: "{app}\Essentials.exe"
+Name: "{group}\{#AppName}";         Filename: "{app}\Essentials.exe"; AppUserModelID: "JoaoLatczuk.Essentials"
 Name: "{group}\Backups e logs";     Filename: "{userdocs}\Essentials"
 Name: "{group}\Desinstalar {#AppName}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#AppName}";   Filename: "{app}\Essentials.exe"; Tasks: desktopicon
+Name: "{autodesktop}\{#AppName}";   Filename: "{app}\Essentials.exe"; Tasks: desktopicon; AppUserModelID: "JoaoLatczuk.Essentials"
 
 [Run]
 Filename: "{app}\Essentials.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: postinstall nowait skipifsilent runascurrentuser

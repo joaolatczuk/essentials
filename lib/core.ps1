@@ -266,3 +266,217 @@ function Test-PendingReboot {
     (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') -or
     (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending')
 }
+
+# ---------- Perfis (seleções prontas de programas) ----------
+# Embutidos: seção "perfis" do apps.json. Do usuário: arquivos .json em <dados>\perfis.
+$ProfilesDir = Join-Path $DataDir 'perfis'
+
+function Read-ProfileFile([string]$file) {
+    $p = Get-Content $file -Raw -Encoding UTF8 | ConvertFrom-Json
+    if (-not $p.apps) { throw "o arquivo não tem a lista 'apps'" }
+    $nome = if ($p.nome) { "$($p.nome)" } else { [IO.Path]::GetFileNameWithoutExtension($file) }
+    [pscustomobject]@{ Nome = $nome; Apps = @($p.apps | ForEach-Object { "$_" }); Arquivo = $file; Descricao = "$($p.descricao)" }
+}
+
+function Get-BuiltinProfiles {
+    $cfg = Get-Content $AppsFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($p in @($cfg.perfis)) {
+        if ($p.nome -and $p.apps) { [pscustomobject]@{ Nome = "$($p.nome)"; Apps = @($p.apps | ForEach-Object { "$_" }); Arquivo = $null; Descricao = "$($p.descricao)"; Destaque = [bool]$p.destaque } }
+    }
+}
+
+function Get-UserProfiles {
+    if (-not (Test-Path $ProfilesDir)) { return }
+    foreach ($f in Get-ChildItem $ProfilesDir -Filter *.json | Sort-Object Name) {
+        try { Read-ProfileFile $f.FullName } catch {}
+    }
+}
+
+function Save-ProfileFile([string]$file, [string]$nome, [string[]]$keys) {
+    $dir = Split-Path $file -Parent
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory $dir -Force | Out-Null }
+    [ordered]@{ nome = $nome; apps = @($keys) } | ConvertTo-Json | Set-Content $file -Encoding UTF8
+}
+
+# ---------- Ajustes do Windows ----------
+# Cada ajuste lê o estado atual (Get) e liga/desliga (Set). Shell = precisa reiniciar o Explorador.
+$KeyAdv   = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+$KeyPers  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+$KeyCdm   = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+$KeyMouse = 'HKCU:\Control Panel\Mouse'
+$PowerHigh = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
+$PowerBalanced = '381b4222-f694-41f0-9685-ff5bb260df2e'
+$CdmValues = 'SystemPaneSuggestionsEnabled', 'SilentInstalledAppsEnabled', 'SubscribedContent-338388Enabled',
+             'SubscribedContent-338389Enabled', 'SubscribedContent-353694Enabled', 'SubscribedContent-353696Enabled'
+
+function Get-Reg($path, $name, $default = $null) {
+    try { (Get-ItemProperty -Path $path -Name $name -ErrorAction Stop).$name } catch { $default }
+}
+function Set-Reg($path, $name, $value, $type = 'DWord') {
+    if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+    Set-ItemProperty -Path $path -Name $name -Value $value -Type $type -Force
+}
+
+$TweakDefs = @(
+    @{ Id = 'ext'; Grupo = 'Explorador de Arquivos'; Nome = 'Mostrar extensões de arquivo'; Desc = 'foto.jpg em vez de só "foto"'; Shell = $true
+       Get = { (Get-Reg $KeyAdv 'HideFileExt' 1) -eq 0 }
+       Set = { param($on) Set-Reg $KeyAdv 'HideFileExt' $(if ($on) { 0 } else { 1 }) } }
+    @{ Id = 'hidden'; Grupo = 'Explorador de Arquivos'; Nome = 'Mostrar arquivos ocultos'; Desc = 'pastas como AppData aparecem'; Shell = $true
+       Get = { (Get-Reg $KeyAdv 'Hidden' 2) -eq 1 }
+       Set = { param($on) Set-Reg $KeyAdv 'Hidden' $(if ($on) { 1 } else { 2 }) } }
+    @{ Id = 'thispc'; Grupo = 'Explorador de Arquivos'; Nome = 'Abrir em "Este Computador"'; Desc = 'o Explorador abre nos discos, não no Início'; Shell = $true
+       Get = { (Get-Reg $KeyAdv 'LaunchTo' 2) -eq 1 }
+       Set = { param($on) Set-Reg $KeyAdv 'LaunchTo' $(if ($on) { 1 } else { 2 }) } }
+
+    @{ Id = 'dark'; Grupo = 'Aparência'; Nome = 'Modo escuro do Windows'; Desc = 'janelas, menus e apps no tema escuro'
+       Get = { (Get-Reg $KeyPers 'AppsUseLightTheme' 1) -eq 0 }
+       Set = { param($on) $v = if ($on) { 0 } else { 1 }; Set-Reg $KeyPers 'AppsUseLightTheme' $v; Set-Reg $KeyPers 'SystemUsesLightTheme' $v } }
+    @{ Id = 'startleft'; Grupo = 'Aparência'; Nome = 'Menu Iniciar à esquerda'; Desc = 'barra de tarefas alinhada como no Windows 10'; Shell = $true
+       Only = { [Environment]::OSVersion.Version.Build -ge 22000 }
+       Get = { (Get-Reg $KeyAdv 'TaskbarAl' 1) -eq 0 }
+       Set = { param($on) Set-Reg $KeyAdv 'TaskbarAl' $(if ($on) { 0 } else { 1 }) } }
+    @{ Id = 'searchicon'; Grupo = 'Aparência'; Nome = 'Pesquisa só como ícone'; Desc = 'troca a caixa de pesquisa da barra por uma lupa'; Shell = $true
+       Get = { (Get-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' 'SearchboxTaskbarMode' 2) -eq 1 }
+       Set = { param($on) Set-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' 'SearchboxTaskbarMode' $(if ($on) { 1 } else { 2 }) } }
+
+    @{ Id = 'power'; Grupo = 'Desempenho'; Nome = 'Plano de energia Alto desempenho'; Desc = 'processador sempre no máximo (ideal em desktop)'
+       Get = { "$(powercfg /getactivescheme)" -match "$PowerHigh|Alto desempenho|High performance" }
+       Set = { param($on)
+               if (-not $on) { powercfg /setactive $PowerBalanced | Out-Null; return }
+               powercfg /setactive $PowerHigh 2>$null | Out-Null
+               if ($LASTEXITCODE) {
+                   # Alguns notebooks escondem o plano: cria uma cópia dele e ativa
+                   $guid = [regex]::Match("$(powercfg -duplicatescheme $PowerHigh)", '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}').Value
+                   if (-not $guid) { throw 'plano Alto desempenho não disponível neste PC' }
+                   powercfg /setactive $guid | Out-Null
+               } } }
+    @{ Id = 'mouseacc'; Grupo = 'Desempenho'; Nome = 'Desativar aceleração do mouse'; Desc = 'mira mais consistente em jogos'
+       Get = { "$(Get-Reg $KeyMouse 'MouseSpeed' '1')" -eq '0' }
+       Set = { param($on)
+               $v = if ($on) { '0', '0', '0' } else { '1', '6', '10' }
+               Set-Reg $KeyMouse 'MouseSpeed' $v[0] 'String'; Set-Reg $KeyMouse 'MouseThreshold1' $v[1] 'String'; Set-Reg $KeyMouse 'MouseThreshold2' $v[2] 'String'
+               # aplica na hora, sem sair da conta
+               if (-not ('Essentials.Mouse' -as [type])) {
+                   Add-Type -Name Mouse -Namespace Essentials -MemberDefinition '[DllImport("user32.dll")] public static extern bool SystemParametersInfo(int a, int b, int[] c, int d);'
+               }
+               [void][Essentials.Mouse]::SystemParametersInfo(4, 0, [int[]]@([int]$v[1], [int]$v[2], [int]$v[0]), 3) } }
+
+    @{ Id = 'bing'; Grupo = 'Privacidade e Menu Iniciar'; Nome = 'Tirar o Bing da pesquisa'; Desc = 'a busca do Iniciar mostra só o que está no PC'; Shell = $true
+       Get = { (Get-Reg 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' 'DisableSearchBoxSuggestions' 0) -eq 1 }
+       Set = { param($on)
+               if ($on) { Set-Reg 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' 'DisableSearchBoxSuggestions' 1 }
+               else { Remove-ItemProperty 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' 'DisableSearchBoxSuggestions' -ErrorAction SilentlyContinue } } }
+    @{ Id = 'suggest'; Grupo = 'Privacidade e Menu Iniciar'; Nome = 'Sem sugestões e apps patrocinados'; Desc = 'tira propagandas do Iniciar e das Configurações'
+       Get = { -not ($CdmValues | Where-Object { (Get-Reg $KeyCdm $_ 1) -ne 0 }) }
+       Set = { param($on) foreach ($n in $CdmValues) { Set-Reg $KeyCdm $n $(if ($on) { 0 } else { 1 }) } } }
+    @{ Id = 'adid'; Grupo = 'Privacidade e Menu Iniciar'; Nome = 'Desativar ID de anúncios'; Desc = 'apps não usam um ID para anúncios personalizados'
+       Get = { (Get-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' 'Enabled' 1) -eq 0 }
+       Set = { param($on) Set-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' 'Enabled' $(if ($on) { 0 } else { 1 }) } }
+)
+
+# Apps que vêm com o Windows e quase ninguém usa (só aparecem os que estão instalados)
+$BloatApps = [ordered]@{
+    'Microsoft.BingNews' = 'Notícias'; 'Microsoft.BingWeather' = 'Clima'; 'Microsoft.BingSearch' = 'Bing Search'
+    'Clipchamp.Clipchamp' = 'Clipchamp'; 'Microsoft.MicrosoftSolitaireCollection' = 'Paciência (Solitaire)'
+    'Microsoft.GetHelp' = 'Obter Ajuda'; 'Microsoft.Getstarted' = 'Dicas'; 'Microsoft.WindowsFeedbackHub' = 'Hub de Comentários'
+    'Microsoft.Todos' = 'Microsoft To Do'; 'Microsoft.PowerAutomateDesktop' = 'Power Automate'; 'Microsoft.549981C3F5F10' = 'Cortana'
+    'Microsoft.WindowsMaps' = 'Mapas'; 'Microsoft.ZuneVideo' = 'Filmes e TV'; 'MicrosoftCorporationII.MicrosoftFamily' = 'Microsoft Family'
+    'Microsoft.MicrosoftOfficeHub' = 'Microsoft 365 (atalho do Office)'; 'Microsoft.OutlookForWindows' = 'Outlook (novo)'
+    '*CandyCrush*' = 'Candy Crush'; '*LinkedIn*' = 'LinkedIn'; '*TikTok*' = 'TikTok'; '*Disney*' = 'Disney+'
+}
+
+# Inicialização: chaves Run + pasta Inicializar. O Gerenciador de Tarefas guarda ligado/desligado em StartupApproved.
+$StartupSources = @(
+    @{ Run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; Approved = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' }
+    @{ Run = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'; Approved = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' }
+    @{ Run = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'; Approved = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32' }
+    @{ Folder = [Environment]::GetFolderPath('Startup'); Approved = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder' }
+    @{ Folder = [Environment]::GetFolderPath('CommonStartup'); Approved = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder' }
+)
+
+function Get-StartupItems {
+    for ($i = 0; $i -lt $StartupSources.Count; $i++) {
+        $src = $StartupSources[$i]
+        $entries = @()
+        if ($src.Run) {
+            $props = Get-ItemProperty $src.Run -ErrorAction SilentlyContinue
+            if ($props) { $entries = $props.psobject.Properties | Where-Object { $_.Name -notlike 'PS*' } | ForEach-Object { @{ Name = $_.Name; Cmd = "$($_.Value)" } } }
+        } elseif ($src.Folder -and (Test-Path $src.Folder)) {
+            $entries = Get-ChildItem $src.Folder -File | Where-Object Name -ne 'desktop.ini' | ForEach-Object { @{ Name = $_.Name; Cmd = $_.FullName } }
+        }
+        foreach ($e in $entries) {
+            $bytes = Get-Reg $src.Approved $e.Name
+            $on = (-not $bytes) -or ($bytes[0] % 2 -eq 0)   # 2 = ligado, 3 = desligado
+            $exe = [regex]::Match($e.Cmd, '([^\\"/]+\.(exe|lnk|bat|cmd))', 'IgnoreCase').Groups[1].Value
+            [pscustomobject]@{ Id = "startup:$i`:$($e.Name)"; Tipo = 'startup'; Grupo = 'Abrir com o Windows'
+                               Nome = ($e.Name -replace '\.lnk$', ''); Desc = $(if ($exe) { $exe } else { $e.Cmd }); Ativo = $on; Shell = $false }
+        }
+    }
+}
+
+function Set-StartupItem([int]$src, [string]$name, [bool]$on) {
+    $bytes = New-Object byte[] 12
+    $bytes[0] = if ($on) { 2 } else { 3 }
+    if (-not $on) { [BitConverter]::GetBytes((Get-Date).ToFileTime()).CopyTo($bytes, 4) }
+    Set-Reg $StartupSources[$src].Approved $name $bytes 'Binary'
+}
+
+function Get-TweakStates {
+    Set-Progress -1 'Lendo os ajustes do Windows...'
+    foreach ($t in $TweakDefs) {
+        if ($t.Only -and -not (& $t.Only)) { continue }
+        $on = try { [bool](& $t.Get) } catch { $false }
+        [pscustomobject]@{ Id = $t.Id; Tipo = 'tweak'; Grupo = $t.Grupo; Nome = $t.Nome; Desc = $t.Desc; Ativo = $on; Shell = [bool]$t.Shell }
+    }
+    Get-StartupItems
+    foreach ($pat in $BloatApps.Keys) {
+        $pkg = Get-AppxPackage -Name $pat -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($pkg) {
+            [pscustomobject]@{ Id = "appx:$($pkg.Name)"; Tipo = 'appx'; Grupo = 'Remover apps que vêm com o Windows'
+                               Nome = $BloatApps[$pat]; Desc = $pkg.Name; Ativo = $false; Shell = $false }
+        }
+    }
+    Set-Progress 100 'pronto'
+}
+
+function Set-Tweaks($changes) {
+    Write-Log '// aplicando ajustes do Windows' 'head'
+    $shell = $false; $i = 0; $total = @($changes).Count
+    foreach ($c in $changes) {
+        $i++
+        Set-Progress ([int](100 * ($i - 1) / [Math]::Max(1, $total))) "Ajuste $i de ${total}: $($c.Nome)"
+        try {
+            switch -Wildcard ($c.Id) {
+                'startup:*' {
+                    $parts = $c.Id.Split(':', 3)
+                    Set-StartupItem ([int]$parts[1]) $parts[2] $c.On
+                    Write-Log ("  {0}: {1}" -f $c.Nome, $(if ($c.On) { 'abre com o Windows' } else { 'não abre mais com o Windows' })) 'ok'
+                }
+                'appx:*' {
+                    $name = $c.Id.Substring(5)
+                    Get-AppxPackage -Name $name -AllUsers -ErrorAction SilentlyContinue | Remove-AppxPackage -AllUsers -ErrorAction Stop
+                    # tira também da imagem do Windows, para não voltar em contas novas
+                    Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq $name | Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null
+                    Write-Log ("  {0}: removido" -f $c.Nome) 'ok'
+                }
+                default {
+                    $t = $TweakDefs | Where-Object { $_.Id -eq $c.Id } | Select-Object -First 1
+                    if (-not $t) { throw "ajuste desconhecido: $($c.Id)" }
+                    & $t.Set $c.On
+                    if ($t.Shell) { $shell = $true }
+                    Write-Log ("  {0}: {1}" -f $c.Nome, $(if ($c.On) { 'ligado' } else { 'desligado' })) 'ok'
+                }
+            }
+        } catch {
+            Write-Log ("  {0}: falhou ({1})" -f $c.Nome, $_.Exception.Message) 'err'
+        }
+    }
+    if ($shell) {
+        Write-Log 'reiniciando o Explorador para aplicar (a barra de tarefas pisca)' 'dim'
+        Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force
+        Start-Sleep -Seconds 3
+        if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
+    }
+    Set-Progress 100 'Concluído'
+    Write-Log 'ajustes aplicados' 'ok'
+}
