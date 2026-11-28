@@ -7,8 +7,9 @@ $here = $PSScriptRoot
 $dist = Join-Path (Split-Path $here -Parent) 'dist'
 New-Item -ItemType Directory $dist -Force | Out-Null
 
-# 1. Ícone
-& (Join-Path $here 'make-icon.ps1')
+# 1. Ícone (assets\essentials.ico, montado com os PNGs do kit de marca)
+$ico = Join-Path (Split-Path $here -Parent) 'assets\essentials.ico'
+& (Join-Path $here 'make-icon.ps1') -Out $ico
 
 # 2. Launcher (csc do .NET Framework, já vem no Windows)
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
@@ -17,7 +18,7 @@ $v4 = "$Version.0"
 $src = Join-Path $env:TEMP 'essentials-launcher.cs'
 (Get-Content (Join-Path $here 'launcher.cs') -Raw -Encoding UTF8) -replace '1\.0\.0\.0', $v4 | Set-Content $src -Encoding UTF8
 & $csc /nologo /target:winexe /optimize+ /codepage:65001 /r:System.Windows.Forms.dll `
-    "/out:$dist\Essentials.exe" "/win32icon:$here\essentials.ico" "/win32manifest:$here\launcher.manifest" $src
+    "/out:$dist\Essentials.exe" "/win32icon:$ico" "/win32manifest:$here\launcher.manifest" $src
 if ($LASTEXITCODE) { throw 'falha ao compilar o launcher' }
 Remove-Item $src
 Write-Host "launcher: $dist\Essentials.exe"

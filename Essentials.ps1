@@ -31,19 +31,22 @@ $ConfigFile = Join-Path $DataDir 'config.json'
 $sync = [hashtable]::Synchronized(@{ Queue = New-Object 'System.Collections.Concurrent.ConcurrentQueue[object]'; Reboot = $false })
 . $CoreFile
 
-# Logo do site (SVG convertido para geometria WPF)
-$LogoData = 'M132.99,59.97 C132.99,63.78 132.99,67.10 132.99,71.38 C146.97,71.38 160.75,71.38 174.76,71.38 C174.76,77.74 174.76,83.14 174.76,88.77 C154.56,88.77 134.48,88.77 114.99,88.77 C114.99,74.69 114.99,60.67 114.99,46.66 C114.99,32.62 114.99,18.58 114.99,4.59 C121.48,4.59 126.96,4.59 132.99,4.59 C132.99,23.27 132.99,41.37 132.99,59.97 z M89.98,5.00 C93.65,5.00 96.85,5.00 100.77,5.00 C100.83,6.16 100.98,7.72 100.98,9.28 C100.99,25.12 101.10,40.95 100.95,56.78 C100.78,74.79 84.68,89.59 68.62,89.06 C58.01,88.72 58.00,89.00 57.99,78.57 C57.99,75.76 57.99,72.95 57.99,71.51 C63.77,70.96 69.28,71.36 74.12,69.75 C80.11,67.76 82.95,62.41 82.98,56.01 C83.05,39.34 83.03,22.67 83.05,6.01 C83.05,5.86 83.16,5.72 83.44,5.00 C85.30,5.00 87.40,5.00 89.98,5.00 z M185.22,24.72 C179.98,19.48 179.94,19.44 184.89,14.64 C187.60,12.01 190.35,7.76 193.30,7.57 C195.76,7.41 198.59,12.04 201.14,14.67 C210.48,24.29 219.78,33.95 229.64,44.17 C224.90,48.46 220.24,52.55 215.72,56.79 C208.72,63.35 201.81,70.02 194.88,76.66 C193.17,78.30 192.26,78.63 190.46,76.18 C187.59,72.27 183.81,69.03 180.05,65.13 C188.38,57.51 196.09,50.46 203.88,43.34 C197.73,37.21 191.60,31.09 185.22,24.72 z M30.25,15.25 C33.18,12.28 35.86,9.57 38.74,6.66 C43.26,10.77 47.60,14.71 51.79,18.51 C43.94,26.29 36.07,34.09 27.64,42.45 C36.32,50.41 44.13,57.57 52.12,64.90 C48.82,68.70 45.47,72.48 42.19,76.32 C40.41,78.42 38.92,78.47 36.87,76.47 C30.26,69.98 23.48,63.66 16.77,57.27 C12.23,52.95 7.69,48.64 2.86,44.04 C11.84,34.60 20.92,25.05 30.25,15.25 z'
+# Marca (kit em assets\: ícone do app e fonte Inter)
+$AssetsDir = Join-Path $Root 'assets'
+$IconFile  = Join-Path $AssetsDir 'essentials.ico'
+$FontsDir  = Join-Path $AssetsDir 'fontes'
 
 # =====================================================================
 #  TEMA - paleta do site; a cor de destaque muda o tom de tudo
 # =====================================================================
-$SiteAccent = '#8fc4b2'
+$SiteAccent = '#8fc4b2'   # cor de referência da paleta (não mude)
+$DefaultAccent = '#ffffff' # cor usada na primeira vez que o app abre
 $BasePalette = [ordered]@{
     Deep = '#07100e'; Bg = '#0c1513'; Sunk = '#101c19'; Surface = '#14211e'; Raised = '#1a2a26'
     Line = '#283a35'; LineHover = '#3a524b'; Ink = '#edf4f1'; Muted = '#a1b5ae'; Flood = '#2f5a4e'
 }
 $Presets = @(
-    @{ n = 'Verde (site)'; c = '#8fc4b2' }, @{ n = 'Azul'; c = '#8fb4e6' }, @{ n = 'Lilás'; c = '#b4a2ec' },
+    @{ n = 'Branco'; c = '#ffffff' }, @{ n = 'Laranja (marca)'; c = '#ff9a5c' }, @{ n = 'Verde (site)'; c = '#8fc4b2' }, @{ n = 'Azul'; c = '#8fb4e6' }, @{ n = 'Lilás'; c = '#b4a2ec' },
     @{ n = 'Rosa'; c = '#e6a0c4' }, @{ n = 'Âmbar'; c = '#e6bb82' }, @{ n = 'Coral'; c = '#ec9a8a' }
 )
 
@@ -112,22 +115,9 @@ function Set-Accent([string]$hex, [switch]$NoSave) {
 }
 
 function Update-WindowIcon {
-    # Ícone da barra de tarefas: logo na cor de destaque sobre fundo escuro
-    $dv = New-Object Windows.Media.DrawingVisual
-    $dc = $dv.RenderOpen()
-    $dc.DrawRoundedRectangle($win.Resources['Deep'], $null, (New-Object Windows.Rect 0, 0, 64, 64), 14, 14)
-    $geo = [Windows.Media.Geometry]::Parse($LogoData).Clone()
-    $bounds = $geo.Bounds; $scale = 46 / $bounds.Width
-    $tg = New-Object Windows.Media.TransformGroup
-    $tg.Children.Add((New-Object Windows.Media.TranslateTransform (-$bounds.X), (-$bounds.Y)))
-    $tg.Children.Add((New-Object Windows.Media.ScaleTransform $scale, $scale))
-    $tg.Children.Add((New-Object Windows.Media.TranslateTransform 9, ((64 - $bounds.Height * $scale) / 2)))
-    $geo.Transform = $tg
-    $dc.DrawGeometry($win.Resources['Accent'], $null, $geo)
-    $dc.Close()
-    $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap 64, 64, 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
-    $bmp.Render($dv); $bmp.Freeze()
-    $win.Icon = $bmp
+    # Ícone da marca (laranja); o .ico traz 16 a 256 px e o Windows escolhe o tamanho certo
+    if ($win.Icon -or -not (Test-Path $IconFile)) { return }
+    $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$IconFile)
 }
 
 # =====================================================================
@@ -439,7 +429,7 @@ function Build-BackupList {
 try {
     $win = [Windows.Markup.XamlReader]::Parse((Get-Content (Join-Path $Root 'lib\ui.xaml') -Raw -Encoding UTF8))
     $ui = @{}
-    foreach ($n in 'Root', 'Logo', 'Swatches', 'HexBox', 'Version', 'Crumb', 'BtnMin', 'BtnMax', 'BtnClose',
+    foreach ($n in 'Root', 'Swatches', 'HexBox', 'Version', 'Crumb', 'BtnMin', 'BtnMax', 'BtnClose',
                    'NavProgramas', 'NavDrivers', 'NavBackup', 'NavUpdates',
                    'PageProgramas', 'PageDrivers', 'PageBackup', 'PageUpdates',
                    'AppsPanel', 'BtnSelRec', 'BtnSelAll', 'BtnSelNone', 'BtnInstall', 'SelCount',
@@ -449,7 +439,10 @@ try {
                    'Overlay', 'DlgChip', 'DlgTitle', 'DlgText', 'DlgOk', 'DlgCancel') {
         $ui[$n] = $win.FindName($n)
     }
-    $ui.Logo.Data = [Windows.Media.Geometry]::Parse($LogoData)
+    # Fonte da marca (Inter) para a interface; sem os arquivos, fica a Segoe UI
+    if (Test-Path (Join-Path $FontsDir 'Inter-Regular.otf')) {
+        $win.FontFamily = New-Object Windows.Media.FontFamily ([Uri]($FontsDir.TrimEnd('\') + '\')), './#Inter, Segoe UI Variable Text, Segoe UI'
+    }
 
     # Amostras de cor
     foreach ($p in $Presets) {
@@ -461,7 +454,7 @@ try {
         $sw.Add_MouseLeftButtonUp({ Set-Accent $this.Tag })
         [void]$ui.Swatches.Children.Add($sw)
     }
-    $saved = $SiteAccent
+    $saved = $DefaultAccent
     if (Test-Path $ConfigFile) { try { $saved = (Get-Content $ConfigFile -Raw | ConvertFrom-Json).destaque } catch {} }
     Set-Accent $saved -NoSave
     $ui.HexBox.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { Set-Accent $ui.HexBox.Text } })
@@ -474,7 +467,7 @@ try {
     $win.Add_StateChanged({
         $max = $win.WindowState -eq 'Maximized'
         $ui.Root.Margin = if ($max) { 7 } else { 0 }
-        $ui.BtnMax.Content = if ($max) { [char]0xE923 } else { [char]0xE922 }
+        $ui.BtnMax.ToolTip = if ($max) { 'Restaurar' } else { 'Maximizar' }
     })
 
     # Navegação
